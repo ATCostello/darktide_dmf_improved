@@ -100,6 +100,8 @@ Styles.COLORS = {
 	gold_text = ACCENT_TEXT,
 	gold_bar = ACCENT_BAR,
 	green_key = rgba({ 169, 191, 153 }, 255),
+	compare_current = rgba({ 225, 106, 94 }, 255),
+	compare_saved = rgba({ 139, 195, 122 }, 255),
 	bone = rgba({ 232, 224, 206 }, 255),
 	shadow = Color.black(170, true),
 	inner_shadow = Color.black(150, true),
@@ -202,6 +204,10 @@ Styles.button_passes = function(alignment, font_size, offset, template_name)
 		local style = pass.style
 		local style_id = pass.style_id
 
+		if pass.pass_type == "text" and pass.value == nil then
+			pass.value = ""
+		end
+
 		if style then
 			if style_id == "background" then
 				style.default_color = Styles.copy_color(Styles.COLORS.background)
@@ -241,6 +247,7 @@ Styles.info_passes = function(font_size, offset)
 	return {
 		{
 			pass_type = "text",
+			value = "",
 			value_id = "text",
 			style_id = "text",
 			style = Styles.make_text_style(font_size or 18, offset or { 10, 0, 2 }, Styles.COLORS.body),

@@ -339,7 +339,9 @@ end
 Popups.copy_per_mod_current_json = function(view, settings, target_mod_name)
 	return Popups.copy_json_to_clipboard(
 		view,
-		Utils.encode_json(Core.build_payload(mod:localize("profile_manager_current_settings"), settings, target_mod_name))
+		Utils.encode_json(
+			Core.build_payload(mod:localize("profile_manager_current_settings"), settings, target_mod_name)
+		)
 	)
 end
 
@@ -513,7 +515,11 @@ Popups.show_global_import = function(view)
 				Popups.show_confirmation(
 					view,
 					mod:localize("profile_manager_import_global_title"),
-					mod:localize("profile_manager_import_global_confirm", name, mod:localize("profile_manager_all_mods")),
+					mod:localize(
+						"profile_manager_import_global_confirm",
+						name,
+						mod:localize("profile_manager_all_mods")
+					),
 					function()
 						local profiles = Core.get_global_profile_store()
 
@@ -764,7 +770,8 @@ Popups.show_profile_options = function(view, category, target_mod_name, name)
 					mod:localize("profile_manager_delete_title"),
 					mod:localize("profile_manager_delete_confirm", name),
 					function()
-						local current_profiles, current_mod_profiles = Core.get_mod_profile_bucket(target_mod_name, false)
+						local current_profiles, current_mod_profiles =
+							Core.get_mod_profile_bucket(target_mod_name, false)
 
 						if current_mod_profiles then
 							current_mod_profiles[name] = nil

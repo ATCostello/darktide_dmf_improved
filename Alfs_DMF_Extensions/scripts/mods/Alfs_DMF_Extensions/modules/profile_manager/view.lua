@@ -563,7 +563,11 @@ mod.open_profile_manager = function(view, category)
 	local target_mod_name = Utils.get_target_mod_name(category)
 
 	if not target_mod_name or not get_mod(target_mod_name) then
-		Popups.show_message(view, mod:localize("profile_manager_title"), mod:localize("profile_manager_no_save_settings"))
+		Popups.show_message(
+			view,
+			mod:localize("profile_manager_title"),
+			mod:localize("profile_manager_no_save_settings")
+		)
 		return
 	end
 

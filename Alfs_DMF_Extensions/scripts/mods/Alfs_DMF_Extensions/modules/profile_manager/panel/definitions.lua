@@ -3,6 +3,7 @@ local mod = get_mod("Alfs_DMF_Extensions")
 local DropdownPassTemplates = require("scripts/ui/pass_templates/dropdown_pass_templates")
 local UIWidget = require("scripts/managers/ui/ui_widget")
 local UIFontSettings = require("scripts/managers/ui/ui_font_settings")
+local TextInputPassTemplates = require("scripts/ui/pass_templates/text_input_pass_templates")
 
 local Styles = mod._profile_panel_styles
 local Blueprints = mod._profile_panel_blueprints
@@ -31,6 +32,7 @@ local DETAIL_AVAILABLE_Y = DETAIL_DROPDOWN_Y + SCOPE_ROW_HEIGHT + 24
 local DETAIL_AVAILABLE_HEIGHT = ACTIONS_PIVOT_Y + ACTIONS_LIST_HEIGHT - DETAIL_AVAILABLE_Y
 local PANEL_MARGIN = 40
 local ACTIONS_PIVOT_MARGIN = 16
+local ACTIONS_FRAME_TOP_PADDING = 16
 local FULL_ACTIONS_PIVOT_WIDTH = POPUP_WIDTH - PANEL_MARGIN * 2 - ACTIONS_PIVOT_MARGIN
 local TAB_WIDTH = 360
 local TAB_HEIGHT = 52
@@ -38,6 +40,13 @@ local TAB_GAP = 20
 local TAB_DIVIDER_WIDTH = 320
 local PROFILE_TAB_X = 40
 local CHARACTERS_TAB_X = PROFILE_TAB_X + TAB_WIDTH + TAB_GAP
+local PROFILE_VIEW_TOOLS_Y = 106
+local PROFILE_VIEW_TOOLS_HEIGHT = 36
+local PROFILE_VIEW_FRAME_TOP = PROFILE_VIEW_TOOLS_Y + PROFILE_VIEW_TOOLS_HEIGHT + 8
+local PROFILE_VIEW_ACTIONS_Y = PROFILE_VIEW_FRAME_TOP + ACTIONS_FRAME_TOP_PADDING
+local PROFILE_VIEW_ACTIONS_HEIGHT = ACTIONS_PIVOT_Y + ACTIONS_LIST_HEIGHT - PROFILE_VIEW_ACTIONS_Y - ACTIONS_FRAME_TOP_PADDING
+local PROFILE_VIEW_SEARCH_WIDTH = 560
+local PROFILE_VIEW_COMPARE_WIDTH = 300
 
 Definitions.POPUP_WIDTH = POPUP_WIDTH
 Definitions.POPUP_HEIGHT = POPUP_HEIGHT
@@ -46,8 +55,11 @@ Definitions.POPUP_BORDER_HEIGHT = POPUP_BORDER_HEIGHT
 Definitions.SCOPE_DROPDOWN_SIZE = { SCOPE_DROPDOWN_WIDTH, SCOPE_ROW_HEIGHT }
 Definitions.SCOPE_MAX_VISIBLE_OPTIONS = SCOPE_MAX_VISIBLE_OPTIONS
 Definitions.SCOPE_DROPDOWN_ROWS = SCOPE_MAX_VISIBLE_OPTIONS
+Definitions.ACTIONS_FRAME_TOP_PADDING = ACTIONS_FRAME_TOP_PADDING
 Definitions.CHARACTERS_ACTIONS_PIVOT_Y = CHARACTERS_ACTIONS_PIVOT_Y
 Definitions.CHARACTERS_ACTIONS_HEIGHT = CHARACTERS_ACTIONS_HEIGHT
+Definitions.PROFILE_VIEW_ACTIONS_Y = PROFILE_VIEW_ACTIONS_Y
+Definitions.PROFILE_VIEW_ACTIONS_HEIGHT = PROFILE_VIEW_ACTIONS_HEIGHT
 Definitions.DETAIL_UPPER_HEIGHT = DETAIL_UPPER_HEIGHT
 Definitions.DETAIL_PROFILE_GAP = DETAIL_PROFILE_GAP
 Definitions.DETAIL_DROPDOWN_Y = DETAIL_DROPDOWN_Y
@@ -61,6 +73,16 @@ Definitions.DETAIL_SCOPE_LABEL_Y = DETAIL_DROPDOWN_Y + SCOPE_ROW_HEIGHT + 2
 
 local function ease(progress)
 	return math.easeCubic and math.easeCubic(progress) or progress
+end
+
+local function clone_pass_template(template)
+	local utils = mod._profile_utils
+
+	if utils and type(utils.clone) == "function" then
+		return utils.clone(template)
+	end
+
+	return template
 end
 
 local function text_style(font_size, offset, text_color, alignment, size)
@@ -156,6 +178,27 @@ local scenegraph_definition = {
 		horizontal_alignment = "right",
 		size = { 260, 40 },
 		position = { -40, 96, 2 },
+	},
+	profile_view_tools = {
+		parent = "popup",
+		vertical_alignment = "top",
+		horizontal_alignment = "left",
+		size = { FULL_ACTIONS_PIVOT_WIDTH, PROFILE_VIEW_TOOLS_HEIGHT },
+		position = { 48, PROFILE_VIEW_TOOLS_Y, 4 },
+	},
+	profile_view_search = {
+		parent = "profile_view_tools",
+		vertical_alignment = "top",
+		horizontal_alignment = "left",
+		size = { PROFILE_VIEW_SEARCH_WIDTH, PROFILE_VIEW_TOOLS_HEIGHT },
+		position = { 0, 0, 0 },
+	},
+	profile_view_compare = {
+		parent = "profile_view_tools",
+		vertical_alignment = "top",
+		horizontal_alignment = "right",
+		size = { PROFILE_VIEW_COMPARE_WIDTH, PROFILE_VIEW_TOOLS_HEIGHT },
+		position = { 0, 0, 0 },
 	},
 	list_frame = {
 		parent = "popup",
@@ -291,6 +334,8 @@ local widget_draw_order = {
 	"scope_dropdown",
 	"scope_label",
 	"selected_profile_text",
+	"profile_view_search",
+	"profile_view_compare",
 	"bottom_save",
 	"bottom_import",
 	"bottom_export_current",
@@ -459,6 +504,7 @@ local tooltip_definitions = {
 			},
 			{
 				pass_type = "text",
+				value = "",
 				value_id = "tooltip_text",
 				style_id = "tooltip_text",
 				style = tooltip_text_style,
@@ -500,6 +546,7 @@ local function tab_passes()
 		},
 		{
 			pass_type = "text",
+			value = "",
 			value_id = "text",
 			style_id = "text",
 			style = tab_text_style(),
@@ -508,6 +555,45 @@ local function tab_passes()
 			end,
 		},
 	}
+end
+
+local function compare_checkbox_passes()
+	local passes = Styles.button_passes("left", 18, { 38, 0, 6 })
+
+	passes[#passes + 1] = {
+		pass_type = "rect",
+		style_id = "checkbox_box",
+		style = {
+			horizontal_alignment = "left",
+			vertical_alignment = "center",
+			size = { 20, 20 },
+			offset = { 10, 0, 5 },
+			color = Styles.copy_color(Styles.COLORS.line),
+		},
+		change_function = function(content, style)
+			Styles.set_color(style.color, content.checked and Styles.COLORS.compare_saved or Styles.COLORS.line)
+		end,
+	}
+	local check_mark_style = Styles.make_text_style(
+		20,
+		{ 10, 0, 6 },
+		Styles.COLORS.compare_saved,
+		"center",
+		{ 20, PROFILE_VIEW_TOOLS_HEIGHT }
+	)
+	check_mark_style.horizontal_alignment = "left"
+
+	passes[#passes + 1] = {
+		pass_type = "text",
+		style_id = "check_mark",
+		value = "\226\156\147",
+		style = check_mark_style,
+		visibility_function = function(content)
+			return content.checked == true
+		end,
+	}
+
+	return passes
 end
 
 local selected_text_style = text_style(18, { 0, 0, 2 }, Styles.COLORS.normal, "right", { 260, 40 })
@@ -691,6 +777,7 @@ local widget_definitions = {
 		{
 			{
 				pass_type = "text",
+				value = "",
 				value_id = "scope_label",
 				style_id = "scope_label",
 				style = scope_label_style,
@@ -704,11 +791,31 @@ local widget_definitions = {
 	selected_profile_text = UIWidget.create_definition({
 		{
 			pass_type = "text",
+			value = "",
 			value_id = "selected_text",
 			style_id = "selected_text",
 			style = selected_text_style,
 		},
 	}, "selected_profile_text"),
+	profile_view_search = UIWidget.create_definition(
+		clone_pass_template(TextInputPassTemplates.terminal_input_field),
+		"profile_view_search",
+		{
+			input_text = "",
+			placeholder_text = mod:localize("profile_manager_view_search_placeholder"),
+			is_writing = false,
+			caret_position = 1,
+			hotspot = { use_is_focused = true },
+		},
+		{ PROFILE_VIEW_SEARCH_WIDTH, PROFILE_VIEW_TOOLS_HEIGHT }
+	),
+	profile_view_compare = UIWidget.create_definition(compare_checkbox_passes(), "profile_view_compare", {
+		text = mod:localize("profile_manager_view_compare"),
+		original_text = mod:localize("profile_manager_view_compare"),
+		tooltip_text = mod:localize("profile_manager_view_compare_tooltip"),
+		checked = false,
+		hotspot = {},
+	}, { PROFILE_VIEW_COMPARE_WIDTH, PROFILE_VIEW_TOOLS_HEIGHT }),
 }
 
 for _, tab in ipairs(tabs) do

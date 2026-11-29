@@ -271,10 +271,9 @@ Core.get_config_setting_ids = function(target_mod_name)
 
 	local target_mod = get_mod(resolved)
 	local get_extra_ids = target_mod
-			and (
-				(type(target_mod.get_profile_setting_ids) == "function" and target_mod.get_profile_setting_ids)
-				or (type(target_mod.get_preset_setting_ids) == "function" and target_mod.get_preset_setting_ids)
-			)
+			and ((type(target_mod.get_profile_setting_ids) == "function" and target_mod.get_profile_setting_ids) or (type(
+				target_mod.get_preset_setting_ids
+			) == "function" and target_mod.get_preset_setting_ids))
 		or nil
 
 	if get_extra_ids then

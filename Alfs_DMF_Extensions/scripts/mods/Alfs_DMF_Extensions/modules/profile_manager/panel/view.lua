@@ -7,6 +7,8 @@ local ViewElementGrid = require("scripts/ui/view_elements/view_element_grid/view
 local ViewElementInputLegend = require("scripts/ui/view_elements/view_element_input_legend/view_element_input_legend")
 
 local Definitions = mod._profile_panel_definitions
+local Utils = mod._profile_utils
+local Core = mod._profile_core
 local Blueprints = mod._profile_panel_blueprints
 local Dropdown = mod._profile_panel_dropdown
 local Styles = mod._profile_panel_styles
@@ -30,7 +32,9 @@ local default_actions_y = Definitions.scenegraph_definition
 local characters_actions_y = Definitions.CHARACTERS_ACTIONS_PIVOT_Y or 104
 local characters_actions_height = Definitions.CHARACTERS_ACTIONS_HEIGHT
 	or (actions_list_height + default_actions_y - characters_actions_y)
-local actions_frame_top_padding = 16
+local profile_view_actions_y = Definitions.PROFILE_VIEW_ACTIONS_Y or 166
+local profile_view_actions_height = Definitions.PROFILE_VIEW_ACTIONS_HEIGHT or 483
+local actions_frame_top_padding = Definitions.ACTIONS_FRAME_TOP_PADDING or 16
 local detail_upper_height = Definitions.DETAIL_UPPER_HEIGHT or 286
 local detail_dropdown_y = Definitions.DETAIL_DROPDOWN_Y or 414
 local detail_dropdown_x = Definitions.DETAIL_DROPDOWN_X or 48
@@ -94,6 +98,44 @@ local function hovered_grid_widget(grid)
 	local index = ui_grid and type(ui_grid.hovered_grid_index) == "function" and ui_grid:hovered_grid_index()
 
 	return index and grid._grid_widgets and grid._grid_widgets[index] or nil
+end
+
+local function escape_pattern(value)
+	return (tostring(value):gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%1"))
+end
+
+local function search_pattern(text, parts)
+	local part_count = 0
+
+	for term in tostring(text or ""):lower():gmatch("%S+") do
+		part_count = part_count + 1
+		parts[part_count] = escape_pattern(term)
+	end
+
+	return part_count > 0 and table.concat(parts, ".*", 1, part_count) or ""
+end
+
+local function clear_search_widget(widget)
+	local content = widget and widget.content
+
+	if not content then
+		return
+	end
+
+	content.input_text = ""
+	content.display_text = ""
+	content.caret_position = 1
+	content._input_text_first_visible_pos = 1
+	content.force_caret_update = true
+	content.selected_text = nil
+	content.is_writing = false
+
+	local hotspot = content.hotspot
+
+	if hotspot then
+		hotspot.is_focused = false
+		hotspot.is_selected = false
+	end
 end
 
 local ProfileTooltipElement = class("ProfileTooltipElementPanel", "ViewElementBase")
@@ -211,7 +253,15 @@ ProfileManagerPanelView.draw = function(self, dt, t, input_service, layer)
 end
 
 ProfileManagerPanelView._null_input_service = function(self, input_service)
-	if Dropdown.is_open(self) and input_service and type(input_service.null_service) == "function" then
+	local search_widget = self._profile_view_mode and self._profile_view_search_widget
+	local search_content = search_widget and search_widget.content
+	local writing = search_content and search_content.is_writing == true
+
+	if
+		(Dropdown.is_open(self) or writing)
+		and input_service
+		and type(input_service.null_service) == "function"
+	then
 		return input_service:null_service()
 	end
 
@@ -283,6 +333,21 @@ ProfileManagerPanelView.init = function(self, settings, context)
 	self._rebuilt_scope_key = nil
 	self._character_mode = false
 	self._characters_view_mode = false
+	self._profile_view_mode = false
+	self._profile_view_expanded = {}
+	self._profile_view_full_layout = nil
+	self._profile_view_search_text = ""
+	self._profile_view_compare = false
+	self._profile_view_tools_visible = nil
+	self._profile_view_filter_include = {}
+	self._profile_view_filter_groups = {}
+	self._profile_view_pattern_parts = {}
+	self._profile_view_layout = {}
+	self._profile_view_search_widget = self._widgets_by_name and self._widgets_by_name.profile_view_search or nil
+	self._profile_view_compare_widget = self._widgets_by_name and self._widgets_by_name.profile_view_compare or nil
+	self._profile_view_selected_text_widget = self._widgets_by_name and self._widgets_by_name.selected_profile_text or nil
+	self:_set_profile_view_tools_visible(false)
+	Utils.clear_profile_setting_cache()
 	self._character_detail_mode = false
 	self._selected_character_id = nil
 	self._selected_character = nil
@@ -337,7 +402,113 @@ ProfileManagerPanelView.init = function(self, settings, context)
 		end
 	end
 
+	if self._profile_view_compare_widget and self._profile_view_compare_widget.content.hotspot then
+		self._profile_view_compare_widget.content.hotspot.pressed_callback = callback(self, "cb_on_compare_toggled")
+	end
+
 	Dropdown.init(self)
+end
+
+ProfileManagerPanelView._reset_profile_view_cache = function(self)
+	self:_set_profile_view_tools_visible(false)
+	self._profile_view_expanded = {}
+	self._profile_view_full_layout = nil
+	self._profile_view_search_text = ""
+	self._profile_view_compare = false
+	clear_search_widget(self._profile_view_search_widget)
+	Utils.clear_profile_setting_cache()
+end
+
+ProfileManagerPanelView._apply_profile_view_filter = function(self)
+	self._pending_actions_rebuild = true
+end
+
+ProfileManagerPanelView.cb_on_compare_toggled = function(self)
+	if not self._profile_view_mode then
+		return
+	end
+
+	self._profile_view_compare = not self._profile_view_compare
+	self:_apply_profile_view_filter()
+end
+
+ProfileManagerPanelView._set_profile_view_tools_visible = function(self, visible)
+	visible = visible == true
+
+	if self._profile_view_tools_visible == visible then
+		return
+	end
+
+	self._profile_view_tools_visible = visible
+
+	local search_widget = self._profile_view_search_widget
+	local compare_widget = self._profile_view_compare_widget
+	local selected_text = self._profile_view_selected_text_widget
+
+	if search_widget then
+		search_widget.visible = visible
+
+		if not visible and search_widget.content then
+			search_widget.content.is_writing = false
+		end
+	end
+
+	if compare_widget then
+		compare_widget.visible = visible
+	end
+
+	if selected_text then
+		selected_text.visible = not visible
+	end
+end
+
+ProfileManagerPanelView._hide_profile_view_tools = function(self)
+	self:_set_profile_view_tools_visible(false)
+end
+
+ProfileManagerPanelView._update_profile_view_tools = function(self, input_service)
+	local search_widget = self._profile_view_search_widget
+	local compare_widget = self._profile_view_compare_widget
+
+	self:_set_profile_view_tools_visible(true)
+
+	local search_content = search_widget and search_widget.content
+
+	if search_content then
+		local text = search_content.input_text or ""
+
+		if text ~= self._profile_view_search_text then
+			self._profile_view_search_text = text
+			self:_apply_profile_view_filter()
+		end
+
+		if search_content.is_writing and input_service and type(input_service.get) == "function" then
+			local hotspot = search_content.hotspot
+			local clicked_away = input_service:get("left_pressed") and not (hotspot and hotspot.is_hover)
+			local pressed_back = input_service:get("back")
+
+			if clicked_away or pressed_back then
+				search_content.is_writing = false
+			end
+		end
+
+		if search_content.hotspot then
+			search_content.hotspot.is_selected = search_content.is_writing == true
+		end
+
+		if search_content.is_writing then
+			self._pass_input = false
+		end
+	end
+
+	if compare_widget and compare_widget.content then
+		local content = compare_widget.content
+		content.checked = self._profile_view_compare == true
+
+		if content.hotspot then
+			content.hotspot.is_selected = content.checked
+		end
+	end
 end
 
 local function dropdown_blocks_outside_close(view, input_service)
@@ -488,10 +659,16 @@ ProfileManagerPanelView.update = function(self, dt, t, input_service)
 		self:_hide_grid_empty_message(self._available_grid)
 	end
 
+	if self._profile_view_mode then
+		self:_update_profile_view_tools(input_service)
+	else
+		self:_hide_profile_view_tools()
+	end
+
 	self:_update_tooltip()
 	self:_update_save_pulse(t)
 
-	return pass_input, pass_draw
+	return self._pass_input, pass_draw
 end
 
 ProfileManagerPanelView._update_tooltip = function(self)
@@ -513,6 +690,10 @@ ProfileManagerPanelView._update_tooltip = function(self)
 
 	if not tooltip_text then
 		tooltip_text = tooltip_text_for_widget(self._widgets_by_name.scope_dropdown)
+	end
+
+	if not tooltip_text and self._profile_view_mode then
+		tooltip_text = tooltip_text_for_widget(self._profile_view_compare_widget)
 	end
 
 	if not tooltip_text then
@@ -656,6 +837,16 @@ ProfileManagerPanelView._rebuild = function(self)
 	end
 
 	mod._profile_panel_context = self._scope
+
+	if self._profile_view_mode then
+		if self._selected_name then
+			self:_rebuild_profile_view()
+			return
+		end
+
+		self._profile_view_mode = false
+	end
+
 	self._character_mode = false
 	self:_update_tabs()
 
@@ -752,7 +943,7 @@ ProfileManagerPanelView._update_profile_selection = function(self)
 end
 
 ProfileManagerPanelView._update_selected_text = function(self)
-	local widget = self._widgets_by_name.selected_profile_text
+	local widget = self._profile_view_selected_text_widget
 
 	if not widget then
 		return
@@ -1012,6 +1203,11 @@ ProfileManagerPanelView._rebuild_actions = function(self)
 		return
 	end
 
+	if self._profile_view_mode then
+		self:_rebuild_profile_view()
+		return
+	end
+
 	self:_update_selected_text()
 
 	local layout = {}
@@ -1096,6 +1292,12 @@ ProfileManagerPanelView._rebuild_actions = function(self)
 		}
 		layout[#layout + 1] = {
 			widget_type = "action_button",
+			action = "view",
+			text = mod:localize("profile_manager_view"),
+			tooltip = mod:localize("profile_manager_view_tooltip"),
+		}
+		layout[#layout + 1] = {
+			widget_type = "action_button",
 			action = "characters",
 			text = mod:localize("profile_manager_assign"),
 			tooltip = mod:localize("profile_manager_assign_tooltip"),
@@ -1113,6 +1315,260 @@ ProfileManagerPanelView._rebuild_actions = function(self)
 		}
 	end
 
+	self._actions_grid:present_grid_layout(layout, Blueprints, callback(self, "cb_on_action_pressed"))
+	self:_update_bottom_buttons()
+end
+
+local function profile_setting_groups(scope, settings)
+	local groups = {}
+
+	if type(settings) ~= "table" then
+		return groups
+	end
+
+	if Core.is_global_scope(scope) then
+		local names = {}
+
+		for name, mod_settings in pairs(settings) do
+			if type(mod_settings) == "table" then
+				names[#names + 1] = name
+			end
+		end
+
+		table.sort(names, function(left, right)
+			return tostring(left) < tostring(right)
+		end)
+
+		for _, name in ipairs(names) do
+			local resolved = Utils.resolve_mod_name(name) or name
+
+			groups[#groups + 1] = {
+				key = resolved,
+				name = Utils.get_display_mod_name(resolved),
+				settings = settings[name],
+			}
+		end
+
+		return groups
+	end
+
+	local scope_mod_name = scope and scope.mod_name or nil
+	local resolved = Utils.resolve_mod_name(scope_mod_name) or scope_mod_name
+
+	groups[1] = {
+		key = resolved or "mod",
+		name = Utils.get_display_mod_name(resolved),
+		settings = settings,
+	}
+
+	return groups
+end
+
+local function build_profile_view_layout(scope, profile_settings, expanded)
+	local groups = profile_setting_groups(scope, profile_settings)
+	local layout = {}
+	local index = 0
+
+	if #groups == 0 then
+		index = index + 1
+		layout[index] = {
+			entry_id = "profile_view_empty_" .. index,
+			kind = "empty",
+			widget_type = "wide_info",
+			text = mod:localize("profile_manager_view_empty"),
+		}
+
+		return layout
+	end
+
+	for _, group in ipairs(groups) do
+		if expanded[group.key] == nil then
+			expanded[group.key] = true
+		end
+
+		index = index + 1
+		layout[index] = {
+			entry_id = "profile_view_header_" .. index,
+			kind = "header",
+			group_key = group.key,
+			widget_type = "profile_section_header",
+			action = "profile_section",
+			mod_name = group.key,
+			expanded = expanded[group.key] == true,
+			text = tostring(group.name or ""),
+		}
+
+		local details = Utils.get_profile_setting_details(group.key, group.settings)
+
+		if #details == 0 then
+			index = index + 1
+			layout[index] = {
+				entry_id = "profile_view_empty_" .. index,
+				kind = "empty",
+				group_key = group.key,
+				widget_type = "wide_info",
+				text = mod:localize("profile_manager_view_empty"),
+			}
+		else
+			for _, detail in ipairs(details) do
+				index = index + 1
+				local setting_name = tostring(detail.name or "")
+				local setting_value = tostring(detail.value or "")
+				local search_text =
+					(setting_name .. " " .. setting_value .. " " .. tostring(group.name or "")):lower()
+
+				layout[index] = {
+					entry_id = "profile_view_setting_" .. index,
+					kind = "setting",
+					group_key = group.key,
+					widget_type = "profile_setting_row",
+					id = detail.id,
+					setting_name = setting_name,
+					setting_value = setting_value,
+					raw_value = detail.raw_value,
+					search_text = search_text,
+					compare_visible = false,
+					compare_current = "",
+					compare_arrow = "",
+					compare_saved = "",
+				}
+			end
+		end
+	end
+
+	return layout
+end
+
+ProfileManagerPanelView._update_profile_view_comparison = function(self)
+	local full_layout = self._profile_view_full_layout
+
+	if not full_layout then
+		return
+	end
+
+	local full_layout_count = #full_layout
+
+	for index = 1, full_layout_count do
+		local entry = full_layout[index]
+
+		if entry.kind == "setting" then
+			local current_value = Utils.get_current_setting_value(entry.group_key, entry.id)
+			local different = not Utils.values_equal(current_value, entry.raw_value)
+
+			entry.compare_visible = different
+			entry.compare_current = different
+				and Utils.get_setting_value_text(entry.group_key, entry.id, current_value)
+				or ""
+			entry.compare_arrow = different and "\226\134\146" or ""
+			entry.compare_saved = different and tostring(entry.setting_value or "") or ""
+		end
+	end
+end
+
+ProfileManagerPanelView._rebuild_profile_view = function(self)
+	if not self._actions_grid then
+		return
+	end
+
+	self._profile_view_expanded = self._profile_view_expanded or {}
+
+	if not self._profile_view_full_layout then
+		local scope = mod._profile_panel_scope_for_view(self)
+		local profile = mod._profile_panel_get_profile(scope, self._selected_name)
+		local profile_settings = Core.get_profile_settings(scope, profile)
+
+		self._profile_view_full_layout = build_profile_view_layout(scope, profile_settings, self._profile_view_expanded)
+	end
+
+	local full_layout = self._profile_view_full_layout
+	local full_layout_count = #full_layout
+
+	if self._profile_view_compare then
+		self:_update_profile_view_comparison()
+	else
+		for index = 1, full_layout_count do
+			local entry = full_layout[index]
+
+			if entry.kind == "setting" then
+				entry.compare_visible = false
+				entry.compare_current = ""
+				entry.compare_arrow = ""
+				entry.compare_saved = ""
+			end
+		end
+	end
+
+	local pattern_parts = self._profile_view_pattern_parts
+	local pattern = search_pattern(self._profile_view_search_text or "", pattern_parts)
+	local filtering = pattern ~= "" or self._profile_view_compare == true
+	local expanded = self._profile_view_expanded
+	local include = self._profile_view_filter_include
+	local group_has_visible = self._profile_view_filter_groups
+
+	table.clear(include)
+	table.clear(group_has_visible)
+
+	for index = 1, full_layout_count do
+		local entry = full_layout[index]
+		if entry.kind == "setting" then
+			local visible = not (self._profile_view_compare and entry.compare_visible ~= true)
+
+			if visible and pattern ~= "" then
+				local text = tostring(entry.search_text or "")
+
+				if self._profile_view_compare then
+					text = text .. " " .. tostring(entry.compare_current or "")
+				end
+
+				visible = text:find(pattern, 1, false) ~= nil
+			end
+
+			include[entry] = visible
+
+			if visible then
+				group_has_visible[entry.group_key] = true
+			end
+		elseif entry.kind == "empty" then
+			local visible = not filtering
+
+			if visible and entry.group_key then
+				group_has_visible[entry.group_key] = true
+			end
+
+			include[entry] = visible
+		end
+	end
+
+	local layout = self._profile_view_layout
+	local layout_index = 0
+
+	table.clear(layout)
+
+	for index = 1, full_layout_count do
+		local entry = full_layout[index]
+
+		if entry.kind == "header" then
+			local show = true
+
+			if filtering then
+				show = group_has_visible[entry.group_key] == true
+			end
+
+			entry.expanded = expanded[entry.group_key] ~= false
+
+			if show then
+				layout_index = layout_index + 1
+				layout[layout_index] = entry
+			end
+		elseif include[entry] and expanded[entry.group_key] ~= false then
+			layout_index = layout_index + 1
+			layout[layout_index] = entry
+		end
+	end
+
+	self:_set_character_widgets_visible(false, false)
+	self._actions_height_target = profile_view_actions_height
+	self:_update_tabs()
 	self._actions_grid:present_grid_layout(layout, Blueprints, callback(self, "cb_on_action_pressed"))
 	self:_update_bottom_buttons()
 end
@@ -1275,14 +1731,21 @@ ProfileManagerPanelView._set_list_width = function(self, width)
 	end
 end
 
-ProfileManagerPanelView._set_pane_mode = function(self, characters_active)
-	self._actions_width_target = characters_active and full_actions_width or default_actions_width
-	self._actions_y_target = characters_active and characters_actions_y or default_actions_y
+ProfileManagerPanelView._set_pane_mode = function(self)
+	local expanded_pane = self._characters_view_mode == true or self._profile_view_mode == true
+	local actions_y = expanded_pane and characters_actions_y or default_actions_y
+
+	if self._profile_view_mode then
+		actions_y = profile_view_actions_y
+	end
+
+	self._actions_width_target = expanded_pane and full_actions_width or default_actions_width
+	self._actions_y_target = actions_y
 
 	local header_rule = self._widgets_by_name and self._widgets_by_name.header_rule
 
 	if header_rule then
-		header_rule.visible = not characters_active
+		header_rule.visible = not expanded_pane
 	end
 end
 
@@ -1442,7 +1905,10 @@ ProfileManagerPanelView._update_bottom_buttons = function(self)
 			local text_key = button.text_key
 			local tooltip_key = button.tooltip_key
 
-			if button.action == "close_back" and (self._character_mode or self._characters_view_mode) then
+			if
+				button.action == "close_back"
+				and (self._character_mode or self._characters_view_mode or self._profile_view_mode)
+			then
 				text_key = "profile_manager_back"
 				tooltip_key = "profile_manager_back_tooltip"
 			end
@@ -1481,12 +1947,22 @@ ProfileManagerPanelView._set_scope = function(self, scope)
 	self._pending_full_rebuild = true
 	self._character_mode = false
 	self._characters_view_mode = false
+	self._profile_view_mode = false
+	self:_reset_profile_view_cache()
 	self:_update_tabs()
 end
 
 ProfileManagerPanelView._handle_close_back = function(self)
 	if Dropdown.is_open(self) then
 		Dropdown.close(self)
+		return
+	end
+
+	if self._profile_view_mode then
+		self._profile_view_mode = false
+		self:_reset_profile_view_cache()
+		self._pending_full_rebuild = true
+		self:_update_tabs()
 		return
 	end
 
@@ -1543,6 +2019,8 @@ ProfileManagerPanelView.cb_on_profile_pressed = function(self, _, element)
 	self._selected_name = element.name
 	self._character_mode = false
 	self._characters_view_mode = false
+	self._profile_view_mode = false
+	self:_reset_profile_view_cache()
 	self:_update_tabs()
 	self:_update_profile_selection()
 	self:_update_selected_text()
@@ -1551,12 +2029,29 @@ end
 
 ProfileManagerPanelView.cb_on_action_pressed = function(self, _, element)
 	local action = element and element.action
+
+	if action == "profile_section" then
+		if element and element.mod_name then
+			self._profile_view_expanded = self._profile_view_expanded or {}
+			self._profile_view_expanded[element.mod_name] = not self._profile_view_expanded[element.mod_name]
+			self._pending_actions_rebuild = true
+		end
+
+		return
+	end
+
 	local scope = mod._profile_panel_scope_for_view(self)
 
 	if action == "apply" then
 		mod._profile_panel_apply(self, scope, self._selected_name)
 	elseif action == "export" then
 		mod._profile_panel_show_export(self, scope, self._selected_name)
+	elseif action == "view" then
+		self:_reset_profile_view_cache()
+		self._profile_view_mode = true
+		self:_set_profile_view_tools_visible(true)
+		self._pending_actions_rebuild = true
+		self:_update_tabs()
 	elseif action == "export_current" then
 		mod._profile_panel_show_current_export(self, scope)
 	elseif action == "delete" then
@@ -1566,11 +2061,15 @@ ProfileManagerPanelView.cb_on_action_pressed = function(self, _, element)
 	elseif action == "import" then
 		mod._profile_panel_show_import(self, scope)
 	elseif action == "characters" then
+		self._profile_view_mode = false
+		self:_reset_profile_view_cache()
 		self._character_mode = true
 		self._pending_actions_rebuild = true
 	elseif action == "characters_overview" then
 		self:_invalidate_character_request()
 		self:_reset_character_detail()
+		self._profile_view_mode = false
+		self:_reset_profile_view_cache()
 		self._characters_scope = scope
 		self._character_mode = false
 		self._characters_view_mode = true
@@ -1597,7 +2096,7 @@ ProfileManagerPanelView.cb_on_tab_pressed = function(self, tab)
 	end
 
 	if tab == "profiles" then
-		if not self._characters_view_mode and not self._character_mode then
+		if not self._characters_view_mode and not self._character_mode and not self._profile_view_mode then
 			return
 		end
 
@@ -1605,6 +2104,8 @@ ProfileManagerPanelView.cb_on_tab_pressed = function(self, tab)
 		self:_reset_character_detail()
 		self._character_mode = false
 		self._characters_view_mode = false
+		self._profile_view_mode = false
+		self:_reset_profile_view_cache()
 		self._pending_full_rebuild = true
 		self:_update_tabs()
 	elseif tab == "characters_overview" then
@@ -1614,6 +2115,8 @@ ProfileManagerPanelView.cb_on_tab_pressed = function(self, tab)
 
 		self:_invalidate_character_request()
 		self:_reset_character_detail()
+		self._profile_view_mode = false
+		self:_reset_profile_view_cache()
 		self._characters_scope = mod._profile_panel_scope_for_view(self)
 		self._character_mode = false
 		self._characters_view_mode = true
@@ -1710,6 +2213,15 @@ ProfileManagerPanelView.cb_on_character_pressed = function(self, widget, element
 end
 
 ProfileManagerPanelView._on_back_pressed = function(self)
+	if self._profile_view_mode then
+		local search_content = self._profile_view_search_widget and self._profile_view_search_widget.content
+
+		if search_content and search_content.is_writing then
+			clear_search_widget(self._profile_view_search_widget)
+			return
+		end
+	end
+
 	self:_handle_close_back()
 end
 

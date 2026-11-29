@@ -496,7 +496,7 @@ local function create_dmf_color_widget(self, base_name, rgb_entries, has_alpha, 
 		return { a, r, g, b }
 	end
 
-	local synthetic_setting_id = "__alfs_rgb_color_" .. base_name
+	local synthetic_setting_id = "rgb_colour_" .. base_name
 	local target_mod = get_mod(rgb_entries.R.mod_name or "Alfs_DMF_Extensions")
 
 	local function set_combined_color(new_color)

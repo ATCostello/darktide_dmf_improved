@@ -219,7 +219,7 @@ end
 local function position_global_cog_tooltip(view)
 	local tooltip = view._widgets_by_name and view._widgets_by_name.tooltip
 	local cog_position = type(view._scenegraph_world_position) == "function"
-		and view:_scenegraph_world_position(Constants.GLOBAL_COG_ID)
+			and view:_scenegraph_world_position(Constants.GLOBAL_COG_ID)
 		or nil
 
 	if not tooltip or not tooltip.offset or not cog_position then
