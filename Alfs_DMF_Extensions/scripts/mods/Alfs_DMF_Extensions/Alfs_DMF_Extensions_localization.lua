@@ -429,6 +429,18 @@ mod.localisation = {
 		["zh-cn"] = "++ VIEWING PROFILES FOR MOD: %s ++",
 		["zh-tw"] = "++ VIEWING PROFILES FOR MOD: %s ++",
 	},
+	profile_manager_viewing_profile_mod = {
+		en = "++ VIEWING PROFILE: %s ++ MOD: %s ++",
+		ru = "++ VIEWING PROFILE: %s ++ MOD: %s ++",
+		["zh-cn"] = "++ VIEWING PROFILE: %s ++ MOD: %s ++",
+		["zh-tw"] = "++ VIEWING PROFILE: %s ++ MOD: %s ++",
+	},
+	profile_manager_viewing_profile_global = {
+		en = "++ VIEWING GLOBAL PROFILE: %s ++",
+		ru = "++ VIEWING GLOBAL PROFILE: %s ++",
+		["zh-cn"] = "++ VIEWING GLOBAL PROFILE: %s ++",
+		["zh-tw"] = "++ VIEWING GLOBAL PROFILE: %s ++",
+	},
 	profile_manager_select_profile_hint = {
 		en = "++ NO PROFILE SELECTED ++",
 		ru = "++ NO PROFILE SELECTED ++",

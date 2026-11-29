@@ -358,6 +358,7 @@ ProfileManagerPanelView.init = function(self, settings, context)
 	self._profile_view_search_widget = self._widgets_by_name and self._widgets_by_name.profile_view_search or nil
 	self._profile_view_compare_widget = self._widgets_by_name and self._widgets_by_name.profile_view_compare or nil
 	self._profile_view_selected_text_widget = self._widgets_by_name and self._widgets_by_name.selected_profile_text or nil
+	self._profile_view_header_widget = self._widgets_by_name and self._widgets_by_name.profile_view_header or nil
 	self:_set_profile_view_tools_visible(false)
 	Utils.clear_profile_setting_cache()
 	self._character_detail_mode = false
@@ -475,6 +476,32 @@ ProfileManagerPanelView._set_profile_view_tools_visible = function(self, visible
 	if selected_text then
 		selected_text.visible = not visible
 	end
+
+	local header = self._profile_view_header_widget
+
+	if header then
+		header.visible = visible
+	end
+
+	if visible then
+		self:_update_profile_view_header()
+	end
+end
+
+ProfileManagerPanelView._update_profile_view_header = function(self)
+	local widget = self._profile_view_header_widget
+
+	if not widget or not widget.content then
+		return
+	end
+
+	local scope = mod._profile_panel_scope_for_view(self)
+	local scope_name = Core.scope_display_name(scope)
+	local selected_name = tostring(self._selected_name or "")
+
+	widget.content.text = Core.is_global_scope(scope)
+		and mod:localize("profile_manager_viewing_profile_global", selected_name)
+		or mod:localize("profile_manager_viewing_profile_mod", selected_name, tostring(scope_name or ""))
 end
 
 ProfileManagerPanelView._hide_profile_view_tools = function(self)
@@ -1702,12 +1729,6 @@ ProfileManagerPanelView._update_profile_view_comparison = function(self)
 	end
 end
 
-ProfileManagerPanelView._apply_profile_view_filter = function(self)
-	if self._profile_view_mode then
-		self:_rebuild_profile_view()
-	end
-end
-
 ProfileManagerPanelView._rebuild_profile_view = function(self)
 	if not self._actions_grid then
 		return
@@ -1722,6 +1743,8 @@ ProfileManagerPanelView._rebuild_profile_view = function(self)
 	local pattern_parts = self._profile_view_pattern_parts
 	local pattern = search_pattern(self._profile_view_search_text or "", pattern_parts)
 	local filtering = pattern ~= "" or self._profile_view_compare == true
+	self:_update_profile_view_header()
+
 	local layout, groups = build_profile_view_layout(
 		scope,
 		profile_settings,
@@ -1811,7 +1834,7 @@ ProfileManagerPanelView._rebuild_profile_view = function(self)
 				layout_index = layout_index + 1
 				out_layout[layout_index] = entry
 			end
-		elseif include[entry] and (filtering or expanded[entry.group_key] == true) then
+		elseif include[entry] and expanded[entry.group_key] == true then
 			layout_index = layout_index + 1
 			out_layout[layout_index] = entry
 		end

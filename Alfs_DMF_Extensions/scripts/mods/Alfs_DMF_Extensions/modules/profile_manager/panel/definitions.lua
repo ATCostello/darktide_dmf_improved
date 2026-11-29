@@ -42,7 +42,9 @@ local PROFILE_TAB_X = 40
 local CHARACTERS_TAB_X = PROFILE_TAB_X + TAB_WIDTH + TAB_GAP
 local PROFILE_VIEW_TOOLS_Y = 106
 local PROFILE_VIEW_TOOLS_HEIGHT = 36
-local PROFILE_VIEW_FRAME_TOP = PROFILE_VIEW_TOOLS_Y + PROFILE_VIEW_TOOLS_HEIGHT + 8
+local PROFILE_VIEW_HEADER_HEIGHT = 24
+local PROFILE_VIEW_HEADER_Y = PROFILE_VIEW_TOOLS_Y + PROFILE_VIEW_TOOLS_HEIGHT + 4
+local PROFILE_VIEW_FRAME_TOP = PROFILE_VIEW_HEADER_Y + PROFILE_VIEW_HEADER_HEIGHT + 4
 local PROFILE_VIEW_ACTIONS_Y = PROFILE_VIEW_FRAME_TOP + ACTIONS_FRAME_TOP_PADDING
 local PROFILE_VIEW_ACTIONS_HEIGHT = ACTIONS_PIVOT_Y + ACTIONS_LIST_HEIGHT - PROFILE_VIEW_ACTIONS_Y - ACTIONS_FRAME_TOP_PADDING
 local PROFILE_VIEW_SEARCH_WIDTH = 560
@@ -200,6 +202,13 @@ local scenegraph_definition = {
 		size = { PROFILE_VIEW_COMPARE_WIDTH, PROFILE_VIEW_TOOLS_HEIGHT },
 		position = { 0, 0, 0 },
 	},
+	profile_view_header = {
+		parent = "popup",
+		vertical_alignment = "top",
+		horizontal_alignment = "left",
+		size = { FULL_ACTIONS_PIVOT_WIDTH, PROFILE_VIEW_HEADER_HEIGHT },
+		position = { 48, PROFILE_VIEW_HEADER_Y, 4 },
+	},
 	list_frame = {
 		parent = "popup",
 		vertical_alignment = "top",
@@ -336,6 +345,7 @@ local widget_draw_order = {
 	"selected_profile_text",
 	"profile_view_search",
 	"profile_view_compare",
+	"profile_view_header",
 	"bottom_save",
 	"bottom_import",
 	"bottom_export_current",
@@ -618,6 +628,15 @@ end
 
 local selected_text_style = text_style(18, { 0, 0, 2 }, Styles.COLORS.normal, "right", { 260, 40 })
 
+local profile_view_header_style = text_style(
+	18,
+	{ 0, 0, 2 },
+	Styles.COLORS.normal,
+	"left",
+	{ FULL_ACTIONS_PIVOT_WIDTH, PROFILE_VIEW_HEADER_HEIGHT }
+)
+profile_view_header_style.text_fit_with = true
+
 local scope_label_style = text_style(14, { 0, 0, 2 }, Styles.COLORS.normal, "left", { SCOPE_DROPDOWN_WIDTH, 16 })
 scope_label_style.text_fit_with = true
 
@@ -836,6 +855,21 @@ local widget_definitions = {
 		checked = false,
 		hotspot = {},
 	}, { PROFILE_VIEW_COMPARE_WIDTH, PROFILE_VIEW_TOOLS_HEIGHT }),
+	profile_view_header = UIWidget.create_definition(
+		{
+			{
+				pass_type = "text",
+				value = "",
+				value_id = "text",
+				style_id = "text",
+				style = profile_view_header_style,
+			},
+		},
+		"profile_view_header",
+		{
+			text = "",
+		}
+	),
 }
 
 for _, tab in ipairs(tabs) do
