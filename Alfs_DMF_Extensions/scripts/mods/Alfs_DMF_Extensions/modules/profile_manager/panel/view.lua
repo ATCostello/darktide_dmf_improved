@@ -104,6 +104,16 @@ local function escape_pattern(value)
 	return (tostring(value):gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%1"))
 end
 
+local function truncate_value(value)
+	local text = tostring(value or "")
+
+	if #text <= 30 then
+		return text
+	end
+
+	return string.sub(text, 1, 30) .. "..."
+end
+
 local function search_pattern(text, parts)
 	local part_count = 0
 
@@ -1403,9 +1413,9 @@ local function build_profile_view_group_rows(group)
 
 	local function push_setting(detail_id, display_name, raw_value, value_text, search_name)
 		index = index + 1
-		local setting_name = tostring(display_name or "")
-		local setting_value = tostring(value_text or "")
-		local search_text = setting_name .. " " .. setting_value .. " " .. tostring(group.name or "")
+		local setting_name = truncate_value(display_name)
+		local setting_value = truncate_value(value_text)
+		local search_text = tostring(display_name or "") .. " " .. tostring(value_text or "") .. " " .. tostring(group.name or "")
 
 		if search_name and search_name ~= "" then
 			search_text = search_text .. " " .. tostring(search_name)
@@ -1677,13 +1687,17 @@ ProfileManagerPanelView._update_profile_view_comparison = function(self)
 
 			local current_value = resolve_setting_path(root_current, entry.id)
 			local different = not Utils.values_equal(current_value, entry.raw_value)
+			local current_text = Utils.get_setting_value_text(entry.group_key, root_id, current_value)
+			local saved_text = Utils.get_setting_value_text(entry.group_key, root_id, entry.raw_value)
+
+			if current_text == saved_text then
+				different = false
+			end
 
 			entry.compare_visible = different
-			entry.compare_current = different
-				and Utils.get_setting_value_text(entry.group_key, root_id, current_value)
-				or ""
+			entry.compare_current = different and truncate_value(current_text) or ""
 			entry.compare_arrow = different and "\226\134\146" or ""
-			entry.compare_saved = different and tostring(entry.setting_value or "") or ""
+			entry.compare_saved = different and truncate_value(saved_text) or ""
 		end
 	end
 end

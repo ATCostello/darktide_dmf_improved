@@ -18,6 +18,14 @@ Utils.values_equal = function(left, right, depth)
 		return true
 	end
 
+	if type(left) == "number" and type(right) == "number" then
+		return left == right
+	end
+
+	if type(left) == "boolean" or type(right) == "boolean" then
+		return false
+	end
+
 	if type(left) ~= "table" or type(right) ~= "table" or (depth or 0) >= 8 then
 		return false
 	end
