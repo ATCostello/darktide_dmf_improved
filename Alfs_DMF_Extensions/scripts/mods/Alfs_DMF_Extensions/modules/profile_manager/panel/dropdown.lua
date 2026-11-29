@@ -1,10 +1,10 @@
 local mod = get_mod("Alfs_DMF_Extensions")
 
-local Definitions = mod._preset_panel_definitions
-local Styles = mod._preset_panel_styles
+local Definitions = mod._profile_panel_definitions
+local Styles = mod._profile_panel_styles
 
-local Dropdown = mod._preset_panel_dropdown or {}
-mod._preset_panel_dropdown = Dropdown
+local Dropdown = mod._profile_panel_dropdown or {}
+mod._profile_panel_dropdown = Dropdown
 
 local visible_keys = {}
 
@@ -83,7 +83,7 @@ local function sync_options(parent)
 		return nil
 	end
 
-	local source = mod._preset_panel_get_scope_options()
+	local source = mod._profile_panel_get_scope_options()
 	local key = options_key(source)
 
 	if content._options_key ~= key then
@@ -116,12 +116,12 @@ local function sync_options(parent)
 			and parent._characters_view_mode == true
 			and type(parent._characters_scope) == "table"
 			and parent._characters_scope
-		or mod._preset_panel_get_scope()
+		or mod._profile_panel_get_scope()
 	local current_value = scope_key(current_scope)
 	local current_option = content.options_by_value and content.options_by_value[current_value]
 
 	content.internal_value = current_value
-	content.value_text = current_option and current_option.display_name or mod._preset_panel_get_scope_name()
+	content.value_text = current_option and current_option.display_name or mod._profile_panel_get_scope_name()
 	content.value_icon = current_option and current_option.icon or nil
 
 	if widget.style and widget.style.icon then
@@ -145,7 +145,7 @@ Dropdown.init = function(parent)
 
 	content.hotspot = content.hotspot or {}
 	content.hotspot.pressed_callback = callback(parent, "cb_on_scope_pressed")
-	content.tooltip_text = mod:localize("preset_editor_scope_tooltip")
+	content.tooltip_text = mod:localize("profile_manager_scope_tooltip")
 	content.exclusive_focus = false
 	content.scroll_percentage = 0
 	content.start_index = 1
@@ -229,7 +229,7 @@ local function apply_option(parent, option)
 		return
 	end
 
-	mod._preset_panel_set_scope(parent, option.scope)
+	mod._profile_panel_set_scope(parent, option.scope)
 end
 
 local function get_input(input_service, action)

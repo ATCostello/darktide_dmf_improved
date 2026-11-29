@@ -3,11 +3,11 @@ local mod = get_mod("Alfs_DMF_Extensions")
 local UISettings = require("scripts/settings/ui/ui_settings")
 local UIWidget = require("scripts/managers/ui/ui_widget")
 
-local Styles = mod._preset_panel_styles
-local Utils = mod._preset_utils
+local Styles = mod._profile_panel_styles
+local Utils = mod._profile_utils
 
-local Portraits = mod._preset_panel_portraits or {}
-mod._preset_panel_portraits = Portraits
+local Portraits = mod._profile_panel_portraits or {}
+mod._profile_panel_portraits = Portraits
 
 Portraits.MATERIAL = UISettings and UISettings.portrait_frame_default_material
 	or "content/ui/materials/base/ui_portrait_frame_base"
@@ -109,8 +109,8 @@ Portraits.clear = function(widget)
 		return
 	end
 
-	if widget._preset_portrait_target ~= nil then
-		widget._preset_portrait_target = nil
+	if widget._profile_portrait_target ~= nil then
+		widget._profile_portrait_target = nil
 		invalidate_portrait_material(widget)
 	end
 
@@ -136,8 +136,8 @@ Portraits.set = function(widget, grid_index, rows, columns, render_target, profi
 		return
 	end
 
-	if widget._preset_portrait_target ~= render_target then
-		widget._preset_portrait_target = render_target
+	if widget._profile_portrait_target ~= render_target then
+		widget._profile_portrait_target = render_target
 		invalidate_portrait_material(widget)
 	end
 

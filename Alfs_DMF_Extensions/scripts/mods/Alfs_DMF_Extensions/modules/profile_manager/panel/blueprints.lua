@@ -3,11 +3,11 @@ local mod = get_mod("Alfs_DMF_Extensions")
 local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local UIRenderer = require("scripts/managers/ui/ui_renderer")
 
-local Styles = mod._preset_panel_styles
-local Portraits = mod._preset_panel_portraits
+local Styles = mod._profile_panel_styles
+local Portraits = mod._profile_panel_portraits
 
-local Blueprints = mod._preset_panel_blueprints or {}
-mod._preset_panel_blueprints = Blueprints
+local Blueprints = mod._profile_panel_blueprints or {}
+mod._profile_panel_blueprints = Blueprints
 
 local function init_hotspot_widget(parent, widget, element, callback_name)
 	local content = widget and widget.content
@@ -203,27 +203,27 @@ local character_toggle_template = {
 	},
 }
 
-local preset_entry_size = { 400, 42 }
-local preset_text_offset = { 12, 0, 3 }
-local preset_text_margin = 12
+local profile_entry_size = { 400, 42 }
+local profile_text_offset = { 12, 0, 3 }
+local profile_text_margin = 12
 
-local function preset_entry_text_width(width)
-	return math.max(1, width - preset_text_offset[1] - preset_text_margin)
+local function profile_entry_text_width(width)
+	return math.max(1, width - profile_text_offset[1] - profile_text_margin)
 end
 
-local preset_text_width = preset_entry_text_width(preset_entry_size[1])
-local preset_button_passes = Styles.button_passes("left", 20, preset_text_offset)
+local profile_text_width = profile_entry_text_width(profile_entry_size[1])
+local profile_button_passes = Styles.button_passes("left", 20, profile_text_offset)
 
-for _, pass in ipairs(preset_button_passes) do
+for _, pass in ipairs(profile_button_passes) do
 	if pass.style_id == "text" and pass.style then
-		pass.style.size = { preset_text_width, preset_entry_size[2] }
+		pass.style.size = { profile_text_width, profile_entry_size[2] }
 		pass.style.text_fit_with = true
 	end
 end
 
-Blueprints.preset_entry = {
-	size = preset_entry_size,
-	pass_template = preset_button_passes,
+Blueprints.profile_entry = {
+	size = profile_entry_size,
+	pass_template = profile_button_passes,
 	init = function(parent, widget, element, callback_name, secondary_callback_name, ui_renderer)
 		init_hotspot_widget(parent, widget, element, callback_name)
 
@@ -240,7 +240,7 @@ Blueprints.preset_entry = {
 		local text = content.original_text or content.text or ""
 
 		if ui_renderer and text_style and text ~= "" then
-			local cropped = UIRenderer.styled_crop_text_width(ui_renderer, text, text_style, preset_text_width)
+			local cropped = UIRenderer.styled_crop_text_width(ui_renderer, text, text_style, profile_text_width)
 
 			if cropped and cropped ~= text then
 				content.original_text = cropped
@@ -250,7 +250,7 @@ Blueprints.preset_entry = {
 	end,
 }
 
-Blueprints.resize_preset_entry = function(widget, width)
+Blueprints.resize_profile_entry = function(widget, width)
 	local content = widget and widget.content
 
 	if not content or not content.size then
@@ -260,22 +260,22 @@ Blueprints.resize_preset_entry = function(widget, width)
 	content.size[1] = math.max(1, width)
 
 	local text_style = widget.style and widget.style.text
-	local text_width = preset_entry_text_width(content.size[1])
+	local text_width = profile_entry_text_width(content.size[1])
 
 	if text_style then
 		if type(text_style.size) == "table" then
 			text_style.size[1] = text_width
 		else
-			text_style.size = { text_width, preset_entry_size[2] }
+			text_style.size = { text_width, profile_entry_size[2] }
 		end
 	end
 end
 
-local preset_toggle_text_offset = { 12, 0, 3 }
+local profile_toggle_text_offset = { 12, 0, 3 }
 
-local function make_preset_toggle(size, font_size)
+local function make_profile_toggle(size, font_size)
 	local text_width = size[1] - 104
-	local passes = Styles.button_passes("left", font_size or 20, preset_toggle_text_offset)
+	local passes = Styles.button_passes("left", font_size or 20, profile_toggle_text_offset)
 
 	for _, pass in ipairs(passes) do
 		if pass.style_id == "text" and pass.style then
@@ -327,8 +327,8 @@ local function make_preset_toggle(size, font_size)
 	}
 end
 
-Blueprints.preset_toggle = make_preset_toggle({ 1084, 42 })
-Blueprints.preset_toggle_half = make_preset_toggle({ 528, 42 }, 18)
+Blueprints.profile_toggle = make_profile_toggle({ 1084, 42 })
+Blueprints.profile_toggle_half = make_profile_toggle({ 528, 42 }, 18)
 
 Blueprints.action_button = {
 	size = { 640, 40 },

@@ -16,7 +16,7 @@ mod:io_dofile("Alfs_DMF_Extensions/scripts/mods/Alfs_DMF_Extensions/modules/step
 mod:io_dofile("Alfs_DMF_Extensions/scripts/mods/Alfs_DMF_Extensions/modules/save_scroll_position")
 mod:io_dofile("Alfs_DMF_Extensions/scripts/mods/Alfs_DMF_Extensions/modules/per_mod_tabs_toggle")
 mod:io_dofile("Alfs_DMF_Extensions/scripts/mods/Alfs_DMF_Extensions/modules/mod_tabs")
-mod:io_dofile("Alfs_DMF_Extensions/scripts/mods/Alfs_DMF_Extensions/modules/preset_editor")
+mod:io_dofile("Alfs_DMF_Extensions/scripts/mods/Alfs_DMF_Extensions/modules/profile_manager")
 mod:io_dofile("Alfs_DMF_Extensions/scripts/mods/Alfs_DMF_Extensions/modules/settings_profile_importer")
 mod:io_dofile("Alfs_DMF_Extensions/scripts/mods/Alfs_DMF_Extensions/modules/rgb_widget")
 mod:io_dofile("Alfs_DMF_Extensions/scripts/mods/Alfs_DMF_Extensions/modules/dropdown_icons")
@@ -28,8 +28,8 @@ if mod._install_character_hooks then
 	mod._install_character_hooks()
 end
 
-if mod._sync_auto_presets_with_current_player then
-	mod._sync_auto_presets_with_current_player()
+if mod._sync_auto_profiles_with_current_player then
+	mod._sync_auto_profiles_with_current_player()
 end
 
 mod.get_time = function()
@@ -49,13 +49,13 @@ mod.get_time = function()
 	return fallback
 end
 
-local auto_preset_time = 0
+local auto_profile_time = 0
 
 mod.update = function(dt)
-	auto_preset_time = auto_preset_time + (dt or 0)
+	auto_profile_time = auto_profile_time + (dt or 0)
 
-	if mod._update_auto_presets then
-		mod._update_auto_presets(auto_preset_time)
+	if mod._update_auto_profiles then
+		mod._update_auto_profiles(auto_profile_time)
 	end
 end
 
@@ -87,7 +87,7 @@ local reset_tab_localization_added = false
 mod.on_setting_changed = function(setting_id)
 	option_values[setting_id] = nil
 
-	local Core = mod._preset_core
+	local Core = mod._profile_core
 
 	if Core and type(Core.invalidate_setting) == "function" then
 		Core.invalidate_setting(setting_id)
@@ -246,8 +246,8 @@ mod:hook_safe(CLASS.BaseView, "init", function(self, definitions, settings, cont
 		return
 	end
 
-	mod._prepare_global_preset_cog(definitions, settings)
-	mod._install_preset_cog_hooks()
+	mod._prepare_global_profile_cog(definitions, settings)
+	mod._install_profile_cog_hooks()
 
 	local defs = self._definitions
 	defs.scenegraph_definition = defs.scenegraph_definition or {}
@@ -429,8 +429,8 @@ end)
 mod:hook_safe(CLASS.BaseView, "on_exit", function(self)
 	mod.last_category = nil
 
-	if mod._dismiss_preset_popup_for_view then
-		mod._dismiss_preset_popup_for_view(self)
+	if mod._dismiss_profile_popup_for_view then
+		mod._dismiss_profile_popup_for_view(self)
 	end
 
 	if self.view_name == "dmf_options_view" then
@@ -439,7 +439,7 @@ mod:hook_safe(CLASS.BaseView, "on_exit", function(self)
 		cached_group_count = 0
 		mod._gen_tabs_toggle_widgets = {}
 		mod._tab_inject_state = {}
-		mod._preset_editor_widgets = {}
+		mod._profile_manager_widgets = {}
 		mod._rgb_original_widgets = {}
 		mod._grid_ref = nil
 		mod._rgb_last_category = nil
@@ -456,11 +456,11 @@ end)
 mod:hook_safe(CLASS.BaseView, "on_enter", function(self)
 	mod._install_character_hooks()
 
-	if mod._install_preset_popup_hooks then
-		mod._install_preset_popup_hooks()
+	if mod._install_profile_popup_hooks then
+		mod._install_profile_popup_hooks()
 	end
 
-	mod._sync_auto_presets_with_current_player()
+	mod._sync_auto_profiles_with_current_player()
 	mod._try_show_pending_profile_prompts()
 
 	if self.view_name == "dmf_options_view" then
@@ -476,7 +476,7 @@ mod:hook_safe(CLASS.BaseView, "update", function(self, dt, t, input_service)
 		return
 	end
 
-	mod._handle_global_preset_cog(self)
+	mod._handle_global_profile_cog(self)
 
 	mod.current_category = self._selected_category
 

@@ -4,12 +4,12 @@ local DropdownPassTemplates = require("scripts/ui/pass_templates/dropdown_pass_t
 local UIWidget = require("scripts/managers/ui/ui_widget")
 local UIFontSettings = require("scripts/managers/ui/ui_font_settings")
 
-local Styles = mod._preset_panel_styles
-local Blueprints = mod._preset_panel_blueprints
-local Portraits = mod._preset_panel_portraits
+local Styles = mod._profile_panel_styles
+local Blueprints = mod._profile_panel_blueprints
+local Portraits = mod._profile_panel_portraits
 
-local Definitions = mod._preset_panel_definitions or {}
-mod._preset_panel_definitions = Definitions
+local Definitions = mod._profile_panel_definitions or {}
+mod._profile_panel_definitions = Definitions
 
 local POPUP_WIDTH = 1180
 local POPUP_HEIGHT = 780
@@ -25,8 +25,8 @@ local ACTIONS_PIVOT_Y = 166
 local CHARACTERS_ACTIONS_PIVOT_Y = 104
 local CHARACTERS_ACTIONS_HEIGHT = ACTIONS_LIST_HEIGHT + ACTIONS_PIVOT_Y - CHARACTERS_ACTIONS_PIVOT_Y
 local DETAIL_DROPDOWN_Y = 414
-local DETAIL_PRESET_GAP = 24
-local DETAIL_UPPER_HEIGHT = DETAIL_DROPDOWN_Y - DETAIL_PRESET_GAP - CHARACTERS_ACTIONS_PIVOT_Y
+local DETAIL_PROFILE_GAP = 24
+local DETAIL_UPPER_HEIGHT = DETAIL_DROPDOWN_Y - DETAIL_PROFILE_GAP - CHARACTERS_ACTIONS_PIVOT_Y
 local DETAIL_AVAILABLE_Y = DETAIL_DROPDOWN_Y + SCOPE_ROW_HEIGHT + 24
 local DETAIL_AVAILABLE_HEIGHT = ACTIONS_PIVOT_Y + ACTIONS_LIST_HEIGHT - DETAIL_AVAILABLE_Y
 local PANEL_MARGIN = 40
@@ -36,8 +36,8 @@ local TAB_WIDTH = 360
 local TAB_HEIGHT = 52
 local TAB_GAP = 20
 local TAB_DIVIDER_WIDTH = 320
-local PRESET_TAB_X = 40
-local CHARACTERS_TAB_X = PRESET_TAB_X + TAB_WIDTH + TAB_GAP
+local PROFILE_TAB_X = 40
+local CHARACTERS_TAB_X = PROFILE_TAB_X + TAB_WIDTH + TAB_GAP
 
 Definitions.POPUP_WIDTH = POPUP_WIDTH
 Definitions.POPUP_HEIGHT = POPUP_HEIGHT
@@ -49,7 +49,7 @@ Definitions.SCOPE_DROPDOWN_ROWS = SCOPE_MAX_VISIBLE_OPTIONS
 Definitions.CHARACTERS_ACTIONS_PIVOT_Y = CHARACTERS_ACTIONS_PIVOT_Y
 Definitions.CHARACTERS_ACTIONS_HEIGHT = CHARACTERS_ACTIONS_HEIGHT
 Definitions.DETAIL_UPPER_HEIGHT = DETAIL_UPPER_HEIGHT
-Definitions.DETAIL_PRESET_GAP = DETAIL_PRESET_GAP
+Definitions.DETAIL_PROFILE_GAP = DETAIL_PROFILE_GAP
 Definitions.DETAIL_DROPDOWN_Y = DETAIL_DROPDOWN_Y
 Definitions.DETAIL_AVAILABLE_Y = DETAIL_AVAILABLE_Y
 Definitions.DETAIL_AVAILABLE_HEIGHT = DETAIL_AVAILABLE_HEIGHT
@@ -106,14 +106,14 @@ local scenegraph_definition = {
 		vertical_alignment = "top",
 		horizontal_alignment = "left",
 		size = { TAB_DIVIDER_WIDTH, 26 },
-		position = { PRESET_TAB_X + (TAB_WIDTH - TAB_DIVIDER_WIDTH) * 0.5, 75, 2 },
+		position = { PROFILE_TAB_X + (TAB_WIDTH - TAB_DIVIDER_WIDTH) * 0.5, 75, 2 },
 	},
-	title_tab_presets = {
+	title_tab_profiles = {
 		parent = "popup",
 		vertical_alignment = "top",
 		horizontal_alignment = "left",
 		size = { TAB_WIDTH, TAB_HEIGHT },
-		position = { PRESET_TAB_X, 20, 2 },
+		position = { PROFILE_TAB_X, 20, 2 },
 	},
 	title_tab_characters = {
 		parent = "popup",
@@ -150,7 +150,7 @@ local scenegraph_definition = {
 		size = { SCOPE_DROPDOWN_WIDTH, 16 },
 		position = { 40, 126, 2 },
 	},
-	selected_preset_text = {
+	selected_profile_text = {
 		parent = "popup",
 		vertical_alignment = "top",
 		horizontal_alignment = "right",
@@ -171,7 +171,7 @@ local scenegraph_definition = {
 		size = { 660, 531 },
 		position = { -40, 150, 2 },
 	},
-	preset_list_pivot = {
+	profile_list_pivot = {
 		parent = "popup",
 		vertical_alignment = "top",
 		horizontal_alignment = "left",
@@ -231,17 +231,17 @@ local scenegraph_definition = {
 
 local tabs = {
 	{
-		name = "title_tab_presets",
-		action = "presets",
-		text_key = "preset_editor_tab_presets",
-		tooltip_key = "preset_editor_presets_tab_tooltip",
-		x = PRESET_TAB_X,
+		name = "title_tab_profiles",
+		action = "profiles",
+		text_key = "profile_manager_tab_profiles",
+		tooltip_key = "profile_manager_profiles_tab_tooltip",
+		x = PROFILE_TAB_X,
 	},
 	{
 		name = "title_tab_characters",
 		action = "characters_overview",
-		text_key = "preset_editor_tab_characters",
-		tooltip_key = "preset_editor_characters_view_tooltip",
+		text_key = "profile_manager_tab_characters",
+		tooltip_key = "profile_manager_characters_view_tooltip",
 		x = CHARACTERS_TAB_X,
 	},
 }
@@ -250,29 +250,29 @@ local bottom_buttons = {
 	{
 		name = "bottom_save",
 		action = "save",
-		text_key = "preset_editor_save",
-		tooltip_key = "preset_editor_save_tooltip",
+		text_key = "profile_manager_save",
+		tooltip_key = "profile_manager_save_tooltip",
 		size = { 260, 48 },
 	},
 	{
 		name = "bottom_import",
 		action = "import",
-		text_key = "preset_editor_import",
-		tooltip_key = "preset_editor_import_tooltip",
+		text_key = "profile_manager_import",
+		tooltip_key = "profile_manager_import_tooltip",
 		size = { 260, 48 },
 	},
 	{
 		name = "bottom_export_current",
 		action = "export_current",
-		text_key = "preset_editor_export_current",
-		tooltip_key = "preset_editor_export_current_tooltip",
+		text_key = "profile_manager_export_current",
+		tooltip_key = "profile_manager_export_current_tooltip",
 		size = { 260, 48 },
 	},
 	{
 		name = "bottom_close",
 		action = "close_back",
-		text_key = "preset_editor_close",
-		tooltip_key = "preset_editor_close_tooltip",
+		text_key = "profile_manager_close",
+		tooltip_key = "profile_manager_close_tooltip",
 		size = { 260, 48 },
 	},
 }
@@ -284,13 +284,13 @@ local widget_draw_order = {
 	"list_frame",
 	"actions_frame",
 	"title_divider",
-	"title_tab_presets",
+	"title_tab_profiles",
 	"title_tab_characters",
 	"header_rule",
 	"bottom_rule",
 	"scope_dropdown",
 	"scope_label",
-	"selected_preset_text",
+	"selected_profile_text",
 	"bottom_save",
 	"bottom_import",
 	"bottom_export_current",
@@ -701,14 +701,14 @@ local widget_definitions = {
 			scope_label = "",
 		}
 	),
-	selected_preset_text = UIWidget.create_definition({
+	selected_profile_text = UIWidget.create_definition({
 		{
 			pass_type = "text",
 			value_id = "selected_text",
 			style_id = "selected_text",
 			style = selected_text_style,
 		},
-	}, "selected_preset_text"),
+	}, "selected_profile_text"),
 }
 
 for _, tab in ipairs(tabs) do

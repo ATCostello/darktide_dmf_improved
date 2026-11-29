@@ -6,10 +6,10 @@ local UIResolution = require("scripts/managers/ui/ui_resolution")
 local ViewElementGrid = require("scripts/ui/view_elements/view_element_grid/view_element_grid")
 local ViewElementInputLegend = require("scripts/ui/view_elements/view_element_input_legend/view_element_input_legend")
 
-local Definitions = mod._preset_panel_definitions
-local Blueprints = mod._preset_panel_blueprints
-local Dropdown = mod._preset_panel_dropdown
-local Styles = mod._preset_panel_styles
+local Definitions = mod._profile_panel_definitions
+local Blueprints = mod._profile_panel_blueprints
+local Dropdown = mod._profile_panel_dropdown
+local Styles = mod._profile_panel_styles
 
 local widget_draw_order = Definitions.widget_draw_order or {}
 local widget_draw_order_count = #widget_draw_order
@@ -52,11 +52,11 @@ local default_list_grid_width = Definitions.list_grid_settings
 		and Definitions.list_grid_settings.grid_size[1]
 	or 404
 local list_width_margin = math.max(0, default_list_frame_width - default_list_grid_width)
-local preset_entry_default_width = Blueprints.preset_entry
-		and Blueprints.preset_entry.size
-		and Blueprints.preset_entry.size[1]
+local profile_entry_default_width = Blueprints.profile_entry
+		and Blueprints.profile_entry.size
+		and Blueprints.profile_entry.size[1]
 	or 400
-local preset_button_margin = math.max(0, default_list_grid_width - preset_entry_default_width)
+local profile_button_margin = math.max(0, default_list_grid_width - profile_entry_default_width)
 local option_hotspot_keys = {}
 local option_hotspot_key_count = 0
 
@@ -96,10 +96,10 @@ local function hovered_grid_widget(grid)
 	return index and grid._grid_widgets and grid._grid_widgets[index] or nil
 end
 
-local PresetTooltipElement = class("PresetTooltipElementPanel", "ViewElementBase")
+local ProfileTooltipElement = class("ProfileTooltipElementPanel", "ViewElementBase")
 
-PresetTooltipElement.init = function(self, parent, draw_layer, start_scale)
-	PresetTooltipElement.super.init(self, parent, draw_layer, start_scale, Definitions.tooltip_definitions)
+ProfileTooltipElement.init = function(self, parent, draw_layer, start_scale)
+	ProfileTooltipElement.super.init(self, parent, draw_layer, start_scale, Definitions.tooltip_definitions)
 
 	local tooltip = self._widgets_by_name and self._widgets_by_name.tooltip
 
@@ -111,7 +111,7 @@ PresetTooltipElement.init = function(self, parent, draw_layer, start_scale)
 	end
 end
 
-PresetTooltipElement.set_tooltip = function(self, text, x, y, visible)
+ProfileTooltipElement.set_tooltip = function(self, text, x, y, visible)
 	local tooltip = self._widgets_by_name and self._widgets_by_name.tooltip
 
 	if not tooltip then
@@ -124,13 +124,13 @@ PresetTooltipElement.set_tooltip = function(self, text, x, y, visible)
 	tooltip.offset[2] = y or 0
 end
 
-PresetEditorPanelView = class("PresetEditorPanelView", "BaseView")
+ProfileManagerPanelView = class("ProfileManagerPanelView", "BaseView")
 
-PresetEditorPanelView.ui_renderer = function(self)
+ProfileManagerPanelView.ui_renderer = function(self)
 	return self._ui_renderer
 end
 
-PresetEditorPanelView._draw_widgets = function(self, dt, t, input_service, ui_renderer, render_settings)
+ProfileManagerPanelView._draw_widgets = function(self, dt, t, input_service, ui_renderer, render_settings)
 	local widgets_by_name = self._widgets_by_name
 	local drawn_widgets = self._drawn_widgets
 	local scope_widget = widgets_by_name and widgets_by_name.scope_dropdown
@@ -159,7 +159,7 @@ PresetEditorPanelView._draw_widgets = function(self, dt, t, input_service, ui_re
 	end
 end
 
-PresetEditorPanelView._draw_background_dim = function(self, dt, t, input_service, layer)
+ProfileManagerPanelView._draw_background_dim = function(self, dt, t, input_service, layer)
 	local ui_renderer = self._ui_renderer
 	local render_settings = self._render_settings
 
@@ -188,10 +188,10 @@ PresetEditorPanelView._draw_background_dim = function(self, dt, t, input_service
 	render_settings.inverse_scale = previous_inverse_scale
 end
 
-PresetEditorPanelView.draw = function(self, dt, t, input_service, layer)
+ProfileManagerPanelView.draw = function(self, dt, t, input_service, layer)
 	self:_draw_background_dim(dt, t, input_service, layer)
 
-	PresetEditorPanelView.super.draw(self, dt, t, input_service, layer)
+	ProfileManagerPanelView.super.draw(self, dt, t, input_service, layer)
 
 	local widget = self._widgets_by_name and self._widgets_by_name.scope_dropdown
 	local ui_renderer = self._ui_renderer
@@ -210,7 +210,7 @@ PresetEditorPanelView.draw = function(self, dt, t, input_service, layer)
 	render_settings.start_layer = previous_layer
 end
 
-PresetEditorPanelView._null_input_service = function(self, input_service)
+ProfileManagerPanelView._null_input_service = function(self, input_service)
 	if Dropdown.is_open(self) and input_service and type(input_service.null_service) == "function" then
 		return input_service:null_service()
 	end
@@ -218,7 +218,7 @@ PresetEditorPanelView._null_input_service = function(self, input_service)
 	return input_service
 end
 
-PresetEditorPanelView._draw_elements = function(self, dt, t, ui_renderer, render_settings, input_service)
+ProfileManagerPanelView._draw_elements = function(self, dt, t, ui_renderer, render_settings, input_service)
 	local elements_array = self._elements_array
 	local grid_input_service = self:_null_input_service(input_service)
 
@@ -239,7 +239,7 @@ PresetEditorPanelView._draw_elements = function(self, dt, t, ui_renderer, render
 	end
 end
 
-PresetEditorPanelView._update_elements = function(self, dt, t, input_service)
+ProfileManagerPanelView._update_elements = function(self, dt, t, input_service)
 	local elements_array = self._elements_array
 	local grid_input_service = self:_null_input_service(input_service)
 
@@ -272,8 +272,8 @@ PresetEditorPanelView._update_elements = function(self, dt, t, input_service)
 	end
 end
 
-PresetEditorPanelView.init = function(self, settings, context)
-	PresetEditorPanelView.super.init(self, Definitions, settings, context)
+ProfileManagerPanelView.init = function(self, settings, context)
+	ProfileManagerPanelView.super.init(self, Definitions, settings, context)
 
 	self._pass_draw = true
 	self._pass_input = false
@@ -288,7 +288,7 @@ PresetEditorPanelView.init = function(self, settings, context)
 	self._selected_character = nil
 	self._selected_character_name = nil
 	self._character_assignment_cache = nil
-	self._characters_scope = self._scope or mod._preset_panel_get_scope()
+	self._characters_scope = self._scope or mod._profile_panel_get_scope()
 	self._dropdown_x = default_dropdown_x
 	self._dropdown_y = default_dropdown_y
 	self._scope_label_x = default_dropdown_x
@@ -309,12 +309,12 @@ PresetEditorPanelView.init = function(self, settings, context)
 	self._pending_scope = nil
 	self._open_anim_id = nil
 	self._close_anim_id = nil
-	self._has_presets = false
+	self._has_profiles = false
 	self._actions_width = default_actions_width
 	self._actions_width_target = default_actions_width
 	self._applied_actions_width = default_actions_width
 	self._applied_list_width = default_list_frame_width
-	self._list_button_width = preset_entry_default_width
+	self._list_button_width = profile_entry_default_width
 	self._list_pane_visible = true
 	self._divider_x = nil
 	self._save_button_widget = self._widgets_by_name and self._widgets_by_name.bottom_save or nil
@@ -371,7 +371,7 @@ local function dropdown_blocks_outside_close(view, input_service)
 	return false
 end
 
-PresetEditorPanelView._maybe_close_on_outside_click = function(self, input_service)
+ProfileManagerPanelView._maybe_close_on_outside_click = function(self, input_service)
 	if not self._using_cursor_navigation or self._close_anim_id then
 		return
 	end
@@ -435,7 +435,7 @@ PresetEditorPanelView._maybe_close_on_outside_click = function(self, input_servi
 	ui:close_view(self.view_name)
 end
 
-PresetEditorPanelView._hide_grid_empty_message = function(self, grid)
+ProfileManagerPanelView._hide_grid_empty_message = function(self, grid)
 	local widget = grid and grid._widgets_by_name and grid._widgets_by_name.grid_empty
 
 	if widget and widget.content then
@@ -443,10 +443,10 @@ PresetEditorPanelView._hide_grid_empty_message = function(self, grid)
 	end
 end
 
-PresetEditorPanelView.update = function(self, dt, t, input_service)
+ProfileManagerPanelView.update = function(self, dt, t, input_service)
 	self:_update_layout_animation(dt)
 
-	local pass_input, pass_draw = PresetEditorPanelView.super.update(self, dt, t, input_service)
+	local pass_input, pass_draw = ProfileManagerPanelView.super.update(self, dt, t, input_service)
 
 	Dropdown.update(self, dt, t, input_service)
 
@@ -494,7 +494,7 @@ PresetEditorPanelView.update = function(self, dt, t, input_service)
 	return pass_input, pass_draw
 end
 
-PresetEditorPanelView._update_tooltip = function(self)
+ProfileManagerPanelView._update_tooltip = function(self)
 	local tooltip_element = self._tooltip_element
 
 	if not tooltip_element then
@@ -544,7 +544,7 @@ PresetEditorPanelView._update_tooltip = function(self)
 	end
 end
 
-PresetEditorPanelView._update_save_pulse = function(self, t)
+ProfileManagerPanelView._update_save_pulse = function(self, t)
 	local widget = self._save_button_widget
 
 	if not widget or not widget.content then
@@ -552,7 +552,7 @@ PresetEditorPanelView._update_save_pulse = function(self, t)
 	end
 
 	local content = widget.content
-	local active = self._has_presets ~= true and not self._close_anim_id
+	local active = self._has_profiles ~= true and not self._close_anim_id
 
 	if content.pulse_save ~= active then
 		content.pulse_save = active
@@ -569,8 +569,8 @@ PresetEditorPanelView._update_save_pulse = function(self, t)
 	content.save_pulse_progress = 0.5 + 0.5 * math.sin(t * 2)
 end
 
-PresetEditorPanelView.on_enter = function(self)
-	PresetEditorPanelView.super.on_enter(self)
+ProfileManagerPanelView.on_enter = function(self)
+	ProfileManagerPanelView.super.on_enter(self)
 
 	self._input_legend_element = self:_add_element(ViewElementInputLegend, "input_legend", 200)
 
@@ -588,29 +588,29 @@ PresetEditorPanelView.on_enter = function(self)
 	end
 
 	self._list_grid =
-		self:_add_element(ViewElementGrid, "preset_list", 202, Definitions.list_grid_settings, "preset_list_pivot")
+		self:_add_element(ViewElementGrid, "profile_list", 202, Definitions.list_grid_settings, "profile_list_pivot")
 	self._actions_grid =
-		self:_add_element(ViewElementGrid, "preset_actions", 204, Definitions.actions_grid_settings, "actions_pivot")
+		self:_add_element(ViewElementGrid, "profile_actions", 204, Definitions.actions_grid_settings, "actions_pivot")
 	self._available_grid = self:_add_element(
 		ViewElementGrid,
-		"available_presets",
+		"available_profiles",
 		205,
 		Definitions.available_grid_settings,
 		"available_pivot"
 	)
-	self._tooltip_element = self:_add_element(PresetTooltipElement, "preset_tooltip", 206)
+	self._tooltip_element = self:_add_element(ProfileTooltipElement, "profile_tooltip", 206)
 	self._last_tooltip_text = nil
 	self._last_tooltip_visible = nil
 	self._outside_click_ignore_frames = 2
 	self._selected_name = nil
 	self._rebuilt_scope_key = nil
-	self._has_presets = false
+	self._has_profiles = false
 
 	self:_rebuild()
 	self._open_anim_id = self:_start_animation("on_enter", self._widgets_by_name, self)
 end
 
-PresetEditorPanelView.on_exit = function(self)
+ProfileManagerPanelView.on_exit = function(self)
 	if Dropdown.is_open(self) then
 		Dropdown.close(self)
 	end
@@ -618,7 +618,7 @@ PresetEditorPanelView.on_exit = function(self)
 	self:_invalidate_character_request()
 	self._character_assignment_cache = nil
 
-	PresetEditorPanelView.super.on_exit(self)
+	ProfileManagerPanelView.super.on_exit(self)
 
 	self._open_anim_id = nil
 	self._close_anim_id = nil
@@ -626,15 +626,15 @@ PresetEditorPanelView.on_exit = function(self)
 	self._actions_grid = nil
 	self._available_grid = nil
 	self._tooltip_element = nil
-	self._has_presets = false
+	self._has_profiles = false
 	self._save_button_widget = nil
 
-	if mod._preset_panel_restore_settings_state_bound_if_settings_closed then
-		mod._preset_panel_restore_settings_state_bound_if_settings_closed()
+	if mod._profile_panel_restore_settings_state_bound_if_settings_closed then
+		mod._profile_panel_restore_settings_state_bound_if_settings_closed()
 	end
 end
 
-PresetEditorPanelView.trigger_on_exit_animation = function(self)
+ProfileManagerPanelView.trigger_on_exit_animation = function(self)
 	if self._close_anim_id then
 		return
 	end
@@ -642,20 +642,20 @@ PresetEditorPanelView.trigger_on_exit_animation = function(self)
 	self._close_anim_id = self:_start_animation("on_exit", self._widgets_by_name, self)
 end
 
-PresetEditorPanelView.on_exit_animation_done = function(self)
+ProfileManagerPanelView.on_exit_animation_done = function(self)
 	return self._close_anim_id ~= nil and self:_is_animation_completed(self._close_anim_id)
 end
 
-PresetEditorPanelView._rebuild = function(self)
+ProfileManagerPanelView._rebuild = function(self)
 	if not self._list_grid or not self._actions_grid or not self._available_grid then
 		return
 	end
 
 	if type(self._scope) ~= "table" then
-		self._scope = mod._preset_panel_get_scope()
+		self._scope = mod._profile_panel_get_scope()
 	end
 
-	mod._preset_panel_context = self._scope
+	mod._profile_panel_context = self._scope
 	self._character_mode = false
 	self:_update_tabs()
 
@@ -663,7 +663,7 @@ PresetEditorPanelView._rebuild = function(self)
 
 	if self._characters_view_mode then
 		self._list_grid:present_grid_layout({}, Blueprints)
-		local selected_text = widgets_by_name.selected_preset_text
+		local selected_text = widgets_by_name.selected_profile_text
 
 		if selected_text and selected_text.content then
 			selected_text.content.selected_text = ""
@@ -678,9 +678,9 @@ PresetEditorPanelView._rebuild = function(self)
 	self:_set_character_widgets_visible(true, false)
 
 	local current_scope_key = panel_scope_key(self._scope)
-	local names = mod._preset_panel_get_names(self._scope)
+	local names = mod._profile_panel_get_names(self._scope)
 
-	self._has_presets = #names > 0
+	self._has_profiles = #names > 0
 
 	local selected_is_valid = false
 
@@ -705,36 +705,36 @@ PresetEditorPanelView._rebuild = function(self)
 	if #names == 0 then
 		layout[1] = {
 			widget_type = "info",
-			text = mod:localize("preset_editor_no_presets"),
+			text = mod:localize("profile_manager_no_profiles"),
 		}
 	else
 		for _, name in ipairs(names) do
 			layout[#layout + 1] = {
-				widget_type = "preset_entry",
+				widget_type = "profile_entry",
 				name = name,
 				text = name,
-				tooltip = mod:localize("preset_editor_preset_tooltip", name),
+				tooltip = mod:localize("profile_manager_profile_tooltip", name),
 			}
 		end
 	end
 
-	self._list_grid:present_grid_layout(layout, Blueprints, callback(self, "cb_on_preset_pressed"))
+	self._list_grid:present_grid_layout(layout, Blueprints, callback(self, "cb_on_profile_pressed"))
 	self:_apply_list_button_width()
-	self:_update_preset_selection()
+	self:_update_profile_selection()
 
 	local scope_label = widgets_by_name.scope_label
 
 	if scope_label and scope_label.content then
-		local scope_name = mod._preset_panel_get_scope_name and mod._preset_panel_get_scope_name() or ""
+		local scope_name = mod._profile_panel_get_scope_name and mod._profile_panel_get_scope_name() or ""
 
-		scope_label.content.scope_label = mod:localize("preset_editor_viewing_presets_for_mod", tostring(scope_name))
+		scope_label.content.scope_label = mod:localize("profile_manager_viewing_profiles_for_mod", tostring(scope_name))
 	end
 
 	Dropdown.sync(self)
 	self:_rebuild_actions()
 end
 
-PresetEditorPanelView._update_preset_selection = function(self)
+ProfileManagerPanelView._update_profile_selection = function(self)
 	local grid_widgets = self._list_grid and self._list_grid._grid_widgets
 
 	if not grid_widgets then
@@ -751,8 +751,8 @@ PresetEditorPanelView._update_preset_selection = function(self)
 	end
 end
 
-PresetEditorPanelView._update_selected_text = function(self)
-	local widget = self._widgets_by_name.selected_preset_text
+ProfileManagerPanelView._update_selected_text = function(self)
+	local widget = self._widgets_by_name.selected_profile_text
 
 	if not widget then
 		return
@@ -763,7 +763,7 @@ PresetEditorPanelView._update_selected_text = function(self)
 	end
 end
 
-PresetEditorPanelView._invalidate_character_request = function(self)
+ProfileManagerPanelView._invalidate_character_request = function(self)
 	self._character_request_id = self._character_request_id + 1
 end
 
@@ -771,7 +771,7 @@ local function character_assignment_key(scope, name)
 	return panel_scope_key(scope) .. "|" .. tostring(name)
 end
 
-PresetEditorPanelView._reset_character_detail = function(self)
+ProfileManagerPanelView._reset_character_detail = function(self)
 	self._character_detail_mode = false
 	self._selected_character_id = nil
 	self._selected_character = nil
@@ -779,7 +779,7 @@ PresetEditorPanelView._reset_character_detail = function(self)
 	self._character_assignment_cache = nil
 end
 
-PresetEditorPanelView._sync_character_assignment_cache = function(self)
+ProfileManagerPanelView._sync_character_assignment_cache = function(self)
 	self._character_assignment_cache = self._character_assignment_cache or {}
 
 	local cache = self._character_assignment_cache
@@ -789,11 +789,11 @@ PresetEditorPanelView._sync_character_assignment_cache = function(self)
 		lookup[character_assignment_key(entry.scope, entry.name)] = entry
 	end
 
-	if type(mod._preset_panel_get_character_assignments) ~= "function" then
+	if type(mod._profile_panel_get_character_assignments) ~= "function" then
 		return cache
 	end
 
-	for _, assignment in ipairs(mod._preset_panel_get_character_assignments(self._selected_character_id) or {}) do
+	for _, assignment in ipairs(mod._profile_panel_get_character_assignments(self._selected_character_id) or {}) do
 		local key = character_assignment_key(assignment.scope, assignment.name)
 
 		if not lookup[key] then
@@ -801,7 +801,7 @@ PresetEditorPanelView._sync_character_assignment_cache = function(self)
 				scope = assignment.scope,
 				scope_name = assignment.scope_name or "",
 				name = assignment.name,
-				preset = assignment.preset,
+				profile = assignment.profile,
 				display_name = assignment.display_name or assignment.name,
 				assigned = true,
 			}
@@ -814,7 +814,7 @@ PresetEditorPanelView._sync_character_assignment_cache = function(self)
 	return cache
 end
 
-PresetEditorPanelView._set_character_assignment_state = function(self, scope, name, scope_name, assigned)
+ProfileManagerPanelView._set_character_assignment_state = function(self, scope, name, scope_name, assigned)
 	if type(scope) ~= "table" or not name then
 		return
 	end
@@ -845,7 +845,7 @@ PresetEditorPanelView._set_character_assignment_state = function(self, scope, na
 	}
 end
 
-PresetEditorPanelView._rebuild_characters_view = function(self)
+ProfileManagerPanelView._rebuild_characters_view = function(self)
 	if not self._actions_grid then
 		return
 	end
@@ -884,7 +884,7 @@ PresetEditorPanelView._rebuild_characters_view = function(self)
 				level = profile.level,
 				title = profile.title or "",
 				text = profile.name,
-				tooltip = mod:localize("preset_editor_character_tooltip", tostring(profile.name)),
+				tooltip = mod:localize("profile_manager_character_tooltip", tostring(profile.name)),
 			}
 		end
 
@@ -892,11 +892,11 @@ PresetEditorPanelView._rebuild_characters_view = function(self)
 		self:_update_bottom_buttons()
 	end
 
-	mod._preset_panel_get_characters(present_characters)
+	mod._profile_panel_get_characters(present_characters)
 	self:_update_bottom_buttons()
 end
 
-PresetEditorPanelView._rebuild_character_detail = function(self)
+ProfileManagerPanelView._rebuild_character_detail = function(self)
 	if not self._actions_grid or not self._available_grid or not self._selected_character_id then
 		return
 	end
@@ -912,7 +912,7 @@ PresetEditorPanelView._rebuild_character_detail = function(self)
 	local scope_label = widgets_by_name and widgets_by_name.scope_label
 
 	if scope_label and scope_label.content then
-		scope_label.content.scope_label = mod:localize("preset_editor_viewing_presets_for_mod", tostring(scope_name))
+		scope_label.content.scope_label = mod:localize("profile_manager_viewing_profiles_for_mod", tostring(scope_name))
 	end
 
 	local character = self._selected_character or {}
@@ -933,7 +933,7 @@ PresetEditorPanelView._rebuild_character_detail = function(self)
 		},
 		{
 			widget_type = "wide_info",
-			text = mod:localize("preset_editor_assigned_presets_header"),
+			text = mod:localize("profile_manager_assigned_profiles_header"),
 		},
 	}
 
@@ -942,19 +942,19 @@ PresetEditorPanelView._rebuild_character_detail = function(self)
 	if #assignments == 0 then
 		layout[#layout + 1] = {
 			widget_type = "wide_info",
-			text = mod:localize("preset_editor_character_no_assignments"),
+			text = mod:localize("profile_manager_character_no_assignments"),
 		}
 	else
 		for _, assignment in ipairs(assignments) do
 			local assigned = assignment.assigned == true
-			local tooltip_key = assigned and "preset_editor_assigned_preset_tooltip"
-				or "preset_editor_unassigned_preset_tooltip"
+			local tooltip_key = assigned and "profile_manager_assigned_profile_tooltip"
+				or "profile_manager_unassigned_profile_tooltip"
 			local display_name = assignment.display_name
 				or (tostring(assignment.scope_name or "") .. ": " .. tostring(assignment.name))
 
 			layout[#layout + 1] = {
-				widget_type = "preset_toggle_half",
-				action = "preset_toggle",
+				widget_type = "profile_toggle_half",
+				action = "profile_toggle",
 				scope = assignment.scope,
 				name = assignment.name,
 				scope_name = assignment.scope_name,
@@ -970,25 +970,25 @@ PresetEditorPanelView._rebuild_character_detail = function(self)
 	local available_layout = {
 		{
 			widget_type = "wide_info",
-			text = mod:localize("preset_editor_available_presets_header"),
+			text = mod:localize("profile_manager_available_profiles_header"),
 		},
 	}
-	local names = mod._preset_panel_get_names(self._characters_scope)
+	local names = mod._profile_panel_get_names(self._characters_scope)
 
 	if #names == 0 then
 		available_layout[#available_layout + 1] = {
 			widget_type = "wide_info",
-			text = mod:localize("preset_editor_no_presets"),
+			text = mod:localize("profile_manager_no_profiles"),
 		}
 	else
 		for _, name in ipairs(names) do
-			local assigned = mod._preset_panel_is_character_assigned(self._characters_scope, name, character_id)
-			local tooltip_key = assigned and "preset_editor_assigned_preset_tooltip"
-				or "preset_editor_unassigned_preset_tooltip"
+			local assigned = mod._profile_panel_is_character_assigned(self._characters_scope, name, character_id)
+			local tooltip_key = assigned and "profile_manager_assigned_profile_tooltip"
+				or "profile_manager_unassigned_profile_tooltip"
 
 			available_layout[#available_layout + 1] = {
-				widget_type = "preset_toggle",
-				action = "preset_toggle",
+				widget_type = "profile_toggle",
+				action = "profile_toggle",
 				scope = self._characters_scope,
 				name = name,
 				scope_name = scope_name,
@@ -1003,7 +1003,7 @@ PresetEditorPanelView._rebuild_character_detail = function(self)
 	self:_update_bottom_buttons()
 end
 
-PresetEditorPanelView._rebuild_actions = function(self)
+ProfileManagerPanelView._rebuild_actions = function(self)
 	if not self._actions_grid then
 		return
 	end
@@ -1021,7 +1021,7 @@ PresetEditorPanelView._rebuild_actions = function(self)
 
 		layout[1] = {
 			widget_type = "info",
-			text = mod:localize("preset_editor_character_hint", selected_name),
+			text = mod:localize("profile_manager_character_hint", selected_name),
 		}
 
 		local request_id = self._character_request_id + 1
@@ -1043,7 +1043,7 @@ PresetEditorPanelView._rebuild_actions = function(self)
 			layout = {
 				{
 					widget_type = "info",
-					text = mod:localize("preset_editor_character_hint", selected_name),
+					text = mod:localize("profile_manager_character_hint", selected_name),
 				},
 			}
 
@@ -1056,13 +1056,13 @@ PresetEditorPanelView._rebuild_actions = function(self)
 					profile = profile.profile,
 					level = profile.level,
 					title = profile.title or "",
-					assigned = mod._preset_panel_is_character_assigned(
-						mod._preset_panel_scope_for_view(self),
+					assigned = mod._profile_panel_is_character_assigned(
+						mod._profile_panel_scope_for_view(self),
 						selected_name,
 						profile.id
 					),
 					text = profile.name,
-					tooltip = mod:localize("preset_editor_character_tooltip", tostring(profile.name)),
+					tooltip = mod:localize("profile_manager_character_tooltip", tostring(profile.name)),
 				}
 			end
 
@@ -1070,7 +1070,7 @@ PresetEditorPanelView._rebuild_actions = function(self)
 			self:_update_bottom_buttons()
 		end
 
-		mod._preset_panel_get_characters(present_characters)
+		mod._profile_panel_get_characters(present_characters)
 
 		if not applied then
 			self._actions_grid:present_grid_layout(layout, Blueprints, callback(self, "cb_on_character_pressed"))
@@ -1085,31 +1085,31 @@ PresetEditorPanelView._rebuild_actions = function(self)
 		layout[#layout + 1] = {
 			widget_type = "action_button",
 			action = "apply",
-			text = mod:localize("preset_editor_apply"),
-			tooltip = mod:localize("preset_editor_apply_tooltip"),
+			text = mod:localize("profile_manager_apply"),
+			tooltip = mod:localize("profile_manager_apply_tooltip"),
 		}
 		layout[#layout + 1] = {
 			widget_type = "action_button",
 			action = "export",
-			text = mod:localize("preset_editor_export"),
-			tooltip = mod:localize("preset_editor_export_tooltip"),
+			text = mod:localize("profile_manager_export"),
+			tooltip = mod:localize("profile_manager_export_tooltip"),
 		}
 		layout[#layout + 1] = {
 			widget_type = "action_button",
 			action = "characters",
-			text = mod:localize("preset_editor_assign"),
-			tooltip = mod:localize("preset_editor_assign_tooltip"),
+			text = mod:localize("profile_manager_assign"),
+			tooltip = mod:localize("profile_manager_assign_tooltip"),
 		}
 		layout[#layout + 1] = {
 			widget_type = "action_button",
 			action = "delete",
-			text = mod:localize("preset_editor_delete"),
-			tooltip = mod:localize("preset_editor_delete_tooltip"),
+			text = mod:localize("profile_manager_delete"),
+			tooltip = mod:localize("profile_manager_delete_tooltip"),
 		}
-	elseif self._has_presets then
+	elseif self._has_profiles then
 		layout[#layout + 1] = {
 			widget_type = "info",
-			text = mod:localize("preset_editor_select_preset_hint"),
+			text = mod:localize("profile_manager_select_profile_hint"),
 		}
 	end
 
@@ -1117,7 +1117,7 @@ PresetEditorPanelView._rebuild_actions = function(self)
 	self:_update_bottom_buttons()
 end
 
-PresetEditorPanelView._set_list_visible = function(self, visible)
+ProfileManagerPanelView._set_list_visible = function(self, visible)
 	if self._list_pane_visible == visible then
 		return
 	end
@@ -1135,7 +1135,7 @@ PresetEditorPanelView._set_list_visible = function(self, visible)
 	end
 end
 
-PresetEditorPanelView._set_actions_height = function(self, height)
+ProfileManagerPanelView._set_actions_height = function(self, height)
 	local rounded = math.floor(height + 0.5)
 
 	if rounded < 1 or self._applied_actions_height == rounded then
@@ -1162,7 +1162,7 @@ PresetEditorPanelView._set_actions_height = function(self, height)
 	end
 end
 
-PresetEditorPanelView._set_actions_y = function(self, y)
+ProfileManagerPanelView._set_actions_y = function(self, y)
 	local rounded = math.floor(y + 0.5)
 
 	if rounded < 1 or self._applied_actions_y == rounded then
@@ -1177,7 +1177,7 @@ PresetEditorPanelView._set_actions_y = function(self, y)
 	end
 end
 
-PresetEditorPanelView._set_actions_width = function(self, width)
+ProfileManagerPanelView._set_actions_width = function(self, width)
 	local rounded = math.floor(width + 0.5)
 
 	if rounded < 1 or self._applied_actions_width == rounded then
@@ -1221,8 +1221,8 @@ PresetEditorPanelView._set_actions_width = function(self, width)
 	end
 end
 
-PresetEditorPanelView._apply_list_button_width = function(self)
-	if type(Blueprints.resize_preset_entry) ~= "function" then
+ProfileManagerPanelView._apply_list_button_width = function(self)
+	if type(Blueprints.resize_profile_entry) ~= "function" then
 		return
 	end
 
@@ -1232,18 +1232,18 @@ PresetEditorPanelView._apply_list_button_width = function(self)
 		return
 	end
 
-	local width = self._list_button_width or preset_entry_default_width
+	local width = self._list_button_width or profile_entry_default_width
 
 	for index = 1, #widgets do
 		local widget = widgets[index]
 
-		if widget and widget.type == "preset_entry" then
-			Blueprints.resize_preset_entry(widget, width)
+		if widget and widget.type == "profile_entry" then
+			Blueprints.resize_profile_entry(widget, width)
 		end
 	end
 end
 
-PresetEditorPanelView._set_list_width = function(self, width)
+ProfileManagerPanelView._set_list_width = function(self, width)
 	local rounded = math.max(0, math.floor(width + 0.5))
 
 	if rounded == self._applied_list_width then
@@ -1256,13 +1256,13 @@ PresetEditorPanelView._set_list_width = function(self, width)
 
 	if type(self._set_scenegraph_size) == "function" then
 		self:_set_scenegraph_size("list_frame", rounded, nil)
-		self:_set_scenegraph_size("preset_list_pivot", grid_width, nil)
+		self:_set_scenegraph_size("profile_list_pivot", grid_width, nil)
 	end
 
 	local grid = self._list_grid
 	local settings = grid and grid._menu_settings
 
-	self._list_button_width = math.max(1, grid_width - preset_button_margin)
+	self._list_button_width = math.max(1, grid_width - profile_button_margin)
 	self:_apply_list_button_width()
 
 	if settings and type(settings.grid_size) == "table" and type(settings.mask_size) == "table" then
@@ -1275,7 +1275,7 @@ PresetEditorPanelView._set_list_width = function(self, width)
 	end
 end
 
-PresetEditorPanelView._set_pane_mode = function(self, characters_active)
+ProfileManagerPanelView._set_pane_mode = function(self, characters_active)
 	self._actions_width_target = characters_active and full_actions_width or default_actions_width
 	self._actions_y_target = characters_active and characters_actions_y or default_actions_y
 
@@ -1286,7 +1286,7 @@ PresetEditorPanelView._set_pane_mode = function(self, characters_active)
 	end
 end
 
-PresetEditorPanelView._set_character_widgets_visible = function(self, dropdown_visible, available_visible)
+ProfileManagerPanelView._set_character_widgets_visible = function(self, dropdown_visible, available_visible)
 	if self._dropdown_widgets_visible == dropdown_visible and self._available_grid_visible == available_visible then
 		return
 	end
@@ -1319,7 +1319,7 @@ PresetEditorPanelView._set_character_widgets_visible = function(self, dropdown_v
 	end
 end
 
-PresetEditorPanelView._set_dropdown_position = function(self, characters_active)
+ProfileManagerPanelView._set_dropdown_position = function(self, characters_active)
 	self._dropdown_x = characters_active and detail_dropdown_x or default_dropdown_x
 	self._dropdown_y = characters_active and detail_dropdown_y or default_dropdown_y
 	self._scope_label_x = characters_active and detail_dropdown_x or default_dropdown_x
@@ -1331,7 +1331,7 @@ PresetEditorPanelView._set_dropdown_position = function(self, characters_active)
 	end
 end
 
-PresetEditorPanelView._update_layout_animation = function(self, dt)
+ProfileManagerPanelView._update_layout_animation = function(self, dt)
 	if type(dt) ~= "number" then
 		return
 	end
@@ -1390,7 +1390,7 @@ PresetEditorPanelView._update_layout_animation = function(self, dt)
 	self:_set_list_visible(list_width >= 24)
 end
 
-PresetEditorPanelView._update_tabs = function(self)
+ProfileManagerPanelView._update_tabs = function(self)
 	local characters_active = self._characters_view_mode == true
 	local active_tab = nil
 	local divider_widget = self._widgets_by_name and self._widgets_by_name.title_divider
@@ -1431,7 +1431,7 @@ PresetEditorPanelView._update_tabs = function(self)
 	end
 end
 
-PresetEditorPanelView._update_bottom_buttons = function(self)
+ProfileManagerPanelView._update_bottom_buttons = function(self)
 	local close_widget = self._widgets_by_name.bottom_close
 
 	for index = 1, bottom_button_count do
@@ -1443,8 +1443,8 @@ PresetEditorPanelView._update_bottom_buttons = function(self)
 			local tooltip_key = button.tooltip_key
 
 			if button.action == "close_back" and (self._character_mode or self._characters_view_mode) then
-				text_key = "preset_editor_back"
-				tooltip_key = "preset_editor_back_tooltip"
+				text_key = "profile_manager_back"
+				tooltip_key = "profile_manager_back_tooltip"
 			end
 
 			widget.content.text = mod:localize(text_key)
@@ -1458,7 +1458,7 @@ PresetEditorPanelView._update_bottom_buttons = function(self)
 	end
 end
 
-PresetEditorPanelView._set_characters_scope = function(self, scope)
+ProfileManagerPanelView._set_characters_scope = function(self, scope)
 	if type(scope) ~= "table" then
 		return
 	end
@@ -1468,7 +1468,7 @@ PresetEditorPanelView._set_characters_scope = function(self, scope)
 	Dropdown.sync(self)
 end
 
-PresetEditorPanelView._set_scope = function(self, scope)
+ProfileManagerPanelView._set_scope = function(self, scope)
 	if type(scope) ~= "table" then
 		return
 	end
@@ -1484,7 +1484,7 @@ PresetEditorPanelView._set_scope = function(self, scope)
 	self:_update_tabs()
 end
 
-PresetEditorPanelView._handle_close_back = function(self)
+ProfileManagerPanelView._handle_close_back = function(self)
 	if Dropdown.is_open(self) then
 		Dropdown.close(self)
 		return
@@ -1529,7 +1529,7 @@ PresetEditorPanelView._handle_close_back = function(self)
 	ui:close_view(self.view_name)
 end
 
-PresetEditorPanelView.cb_on_preset_pressed = function(self, _, element)
+ProfileManagerPanelView.cb_on_profile_pressed = function(self, _, element)
 	if not element or not element.name then
 		return
 	end
@@ -1544,27 +1544,27 @@ PresetEditorPanelView.cb_on_preset_pressed = function(self, _, element)
 	self._character_mode = false
 	self._characters_view_mode = false
 	self:_update_tabs()
-	self:_update_preset_selection()
+	self:_update_profile_selection()
 	self:_update_selected_text()
 	self._pending_actions_rebuild = true
 end
 
-PresetEditorPanelView.cb_on_action_pressed = function(self, _, element)
+ProfileManagerPanelView.cb_on_action_pressed = function(self, _, element)
 	local action = element and element.action
-	local scope = mod._preset_panel_scope_for_view(self)
+	local scope = mod._profile_panel_scope_for_view(self)
 
 	if action == "apply" then
-		mod._preset_panel_apply(self, scope, self._selected_name)
+		mod._profile_panel_apply(self, scope, self._selected_name)
 	elseif action == "export" then
-		mod._preset_panel_show_export(self, scope, self._selected_name)
+		mod._profile_panel_show_export(self, scope, self._selected_name)
 	elseif action == "export_current" then
-		mod._preset_panel_show_current_export(self, scope)
+		mod._profile_panel_show_current_export(self, scope)
 	elseif action == "delete" then
-		mod._preset_panel_delete(self, scope, self._selected_name)
+		mod._profile_panel_delete(self, scope, self._selected_name)
 	elseif action == "save" then
-		mod._preset_panel_show_save(self, scope)
+		mod._profile_panel_show_save(self, scope)
 	elseif action == "import" then
-		mod._preset_panel_show_import(self, scope)
+		mod._profile_panel_show_import(self, scope)
 	elseif action == "characters" then
 		self._character_mode = true
 		self._pending_actions_rebuild = true
@@ -1581,7 +1581,7 @@ PresetEditorPanelView.cb_on_action_pressed = function(self, _, element)
 	end
 end
 
-PresetEditorPanelView.cb_on_bottom_pressed = function(self, action)
+ProfileManagerPanelView.cb_on_bottom_pressed = function(self, action)
 	if Dropdown.is_open(self) then
 		Dropdown.close(self)
 		return
@@ -1590,13 +1590,13 @@ PresetEditorPanelView.cb_on_bottom_pressed = function(self, action)
 	self:cb_on_action_pressed(nil, { action = action })
 end
 
-PresetEditorPanelView.cb_on_tab_pressed = function(self, tab)
+ProfileManagerPanelView.cb_on_tab_pressed = function(self, tab)
 	if Dropdown.is_open(self) then
 		Dropdown.close(self)
 		return
 	end
 
-	if tab == "presets" then
+	if tab == "profiles" then
 		if not self._characters_view_mode and not self._character_mode then
 			return
 		end
@@ -1614,7 +1614,7 @@ PresetEditorPanelView.cb_on_tab_pressed = function(self, tab)
 
 		self:_invalidate_character_request()
 		self:_reset_character_detail()
-		self._characters_scope = mod._preset_panel_scope_for_view(self)
+		self._characters_scope = mod._profile_panel_scope_for_view(self)
 		self._character_mode = false
 		self._characters_view_mode = true
 		self._pending_full_rebuild = true
@@ -1622,11 +1622,11 @@ PresetEditorPanelView.cb_on_tab_pressed = function(self, tab)
 	end
 end
 
-PresetEditorPanelView.cb_on_scope_pressed = function(self)
+ProfileManagerPanelView.cb_on_scope_pressed = function(self)
 	Dropdown.toggle(self)
 end
 
-PresetEditorPanelView.cb_on_character_pressed = function(self, widget, element)
+ProfileManagerPanelView.cb_on_character_pressed = function(self, widget, element)
 	local action = element and element.action
 
 	if Dropdown.is_open(self) then
@@ -1641,8 +1641,8 @@ PresetEditorPanelView.cb_on_character_pressed = function(self, widget, element)
 
 	if self._characters_view_mode then
 		if self._character_detail_mode then
-			if action == "preset_toggle" and element.scope and element.name and self._selected_character_id then
-				local assigned = mod._preset_panel_toggle_character(
+			if action == "profile_toggle" and element.scope and element.name and self._selected_character_id then
+				local assigned = mod._profile_panel_toggle_character(
 					element.scope,
 					element.name,
 					self._selected_character_id,
@@ -1678,8 +1678,8 @@ PresetEditorPanelView.cb_on_character_pressed = function(self, widget, element)
 		return
 	end
 
-	local assigned = mod._preset_panel_toggle_character(
-		mod._preset_panel_scope_for_view(self),
+	local assigned = mod._profile_panel_toggle_character(
+		mod._profile_panel_scope_for_view(self),
 		self._selected_name,
 		element.id,
 		element.name
@@ -1697,8 +1697,8 @@ PresetEditorPanelView.cb_on_character_pressed = function(self, widget, element)
 
 		local assignment_text = element.title or ""
 
-		if type(mod._preset_panel_assigned_preset_text) == "function" then
-			assignment_text = mod._preset_panel_assigned_preset_text(element.id) or ""
+		if type(mod._profile_panel_assigned_profile_text) == "function" then
+			assignment_text = mod._profile_panel_assigned_profile_text(element.id) or ""
 		end
 
 		if type(Blueprints.wrap_assignment_text) == "function" then
@@ -1709,10 +1709,10 @@ PresetEditorPanelView.cb_on_character_pressed = function(self, widget, element)
 	end
 end
 
-PresetEditorPanelView._on_back_pressed = function(self)
+ProfileManagerPanelView._on_back_pressed = function(self)
 	self:_handle_close_back()
 end
 
-PresetEditorPanelView._styles = Styles
+ProfileManagerPanelView._styles = Styles
 
-return PresetEditorPanelView
+return ProfileManagerPanelView

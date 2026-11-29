@@ -1,18 +1,18 @@
 local mod = get_mod("Alfs_DMF_Extensions")
 
-local Utils = mod._preset_utils
-local Constants = mod._preset_constants
+local Utils = mod._profile_utils
+local Constants = mod._profile_constants
 
-local Core = mod._preset_core or {}
-mod._preset_core = Core
+local Core = mod._profile_core or {}
+mod._profile_core = Core
 
 Core.silent = false
 Core.apply_change_count = 0
 
 local setting_ids_cache = {}
-local preset_store_cache = nil
-local global_preset_store_cache = nil
-local presets_enabled_cache = nil
+local profile_store_cache = nil
+local global_profile_store_cache = nil
+local profiles_enabled_cache = nil
 
 local EXCLUDED_MODS = {
 	DMF = true,
@@ -25,9 +25,13 @@ local EXCLUDED_SETTINGS = {
 	show_developer_console = true,
 	disabled_mods_list = true,
 	chat_history = true,
-	[Constants.PRESET_SETTING] = true,
-	[Constants.GLOBAL_PRESET_SETTING] = true,
-	[Constants.PRESETS_SETTING] = true,
+	[Constants.PROFILE_SETTING] = true,
+	[Constants.GLOBAL_PROFILE_SETTING] = true,
+	[Constants.PROFILES_SETTING] = true,
+	[Constants.LEGACY_PROFILE_SETTING] = true,
+	[Constants.LEGACY_GLOBAL_PROFILE_SETTING] = true,
+	[Constants.LEGACY_ENABLE_PROFILES_SETTING] = true,
+	[Constants.LEGACY_ENABLE_PROFILE_NOTIFICATION_SETTING] = true,
 }
 
 local DEFERRED_REFRESH_METHODS = {
@@ -50,7 +54,9 @@ local function is_excluded_setting(mod_name, setting_id)
 		return true
 	end
 
-	return string.sub(setting_id, 1, 13) == "options_menu_" or string.sub(setting_id, 1, 14) == "preset_editor_"
+	return string.sub(setting_id, 1, 13) == "options_menu_"
+		or string.sub(setting_id, 1, 16) == "profile_manager_"
+		or string.sub(setting_id, 1, 14) == "preset_editor_"
 end
 
 local function values_equal(a, b, depth)
@@ -157,32 +163,39 @@ local function message(view, title, text)
 		return
 	end
 
-	local popups = mod._preset_popups
+	local popups = mod._profile_popups
 
 	if popups and type(popups.show_message) == "function" then
 		popups.show_message(view, title, text)
 	end
 end
 
-Core.get_preset_store = function()
-	if preset_store_cache then
-		return preset_store_cache
+Core.get_profile_store = function()
+	if profile_store_cache then
+		return profile_store_cache
 	end
 
-	local presets = mod:get(Constants.PRESET_SETTING)
+	local profiles = mod:get(Constants.PROFILE_SETTING)
 
-	if type(presets) ~= "table" then
-		presets = {}
+	if type(profiles) ~= "table" then
+		local legacy = mod:get(Constants.LEGACY_PROFILE_SETTING)
+
+		if type(legacy) == "table" then
+			Core.save_profile_store(legacy)
+			return legacy
+		end
+
+		profiles = {}
 	end
 
-	preset_store_cache = presets
+	profile_store_cache = profiles
 
-	return presets
+	return profiles
 end
 
-Core.save_preset_store = function(presets)
-	preset_store_cache = presets
-	mod:set(Constants.PRESET_SETTING, presets)
+Core.save_profile_store = function(profiles)
+	profile_store_cache = profiles
+	mod:set(Constants.PROFILE_SETTING, profiles)
 
 	local dmf = Utils.get_dmf()
 
@@ -191,25 +204,32 @@ Core.save_preset_store = function(presets)
 	end
 end
 
-Core.get_global_preset_store = function()
-	if global_preset_store_cache then
-		return global_preset_store_cache
+Core.get_global_profile_store = function()
+	if global_profile_store_cache then
+		return global_profile_store_cache
 	end
 
-	local presets = mod:get(Constants.GLOBAL_PRESET_SETTING)
+	local profiles = mod:get(Constants.GLOBAL_PROFILE_SETTING)
 
-	if type(presets) ~= "table" then
-		presets = {}
+	if type(profiles) ~= "table" then
+		local legacy = mod:get(Constants.LEGACY_GLOBAL_PROFILE_SETTING)
+
+		if type(legacy) == "table" then
+			Core.save_global_profile_store(legacy)
+			return legacy
+		end
+
+		profiles = {}
 	end
 
-	global_preset_store_cache = presets
+	global_profile_store_cache = profiles
 
-	return presets
+	return profiles
 end
 
-Core.save_global_preset_store = function(presets)
-	global_preset_store_cache = presets
-	mod:set(Constants.GLOBAL_PRESET_SETTING, presets)
+Core.save_global_profile_store = function(profiles)
+	global_profile_store_cache = profiles
+	mod:set(Constants.GLOBAL_PROFILE_SETTING, profiles)
 
 	local dmf = Utils.get_dmf()
 
@@ -251,8 +271,10 @@ Core.get_config_setting_ids = function(target_mod_name)
 
 	local target_mod = get_mod(resolved)
 	local get_extra_ids = target_mod
-			and type(target_mod.get_preset_setting_ids) == "function"
-			and target_mod.get_preset_setting_ids
+			and (
+				(type(target_mod.get_profile_setting_ids) == "function" and target_mod.get_profile_setting_ids)
+				or (type(target_mod.get_preset_setting_ids) == "function" and target_mod.get_preset_setting_ids)
+			)
 		or nil
 
 	if get_extra_ids then
@@ -458,7 +480,7 @@ Core.capture_all_settings = function()
 	return mods
 end
 
-local function capture_global_preset_settings(mods)
+local function capture_global_profile_settings(mods)
 	if type(mods) ~= "table" then
 		return nil
 	end
@@ -480,23 +502,23 @@ local function capture_global_preset_settings(mods)
 	return captured
 end
 
-Core.make_backup_name = function(name, presets)
-	local preset_name = name
+Core.make_backup_name = function(name, profiles)
+	local profile_name = name
 
-	if not preset_name or preset_name == "" then
-		preset_name = mod:localize("preset_editor_imported_name")
+	if not profile_name or profile_name == "" then
+		profile_name = mod:localize("profile_manager_imported_name")
 	end
 
-	local base = mod:localize("preset_editor_backup_prefix", preset_name, tostring(os.date("%Y-%m-%d %H-%M-%S")))
+	local base = mod:localize("profile_manager_backup_prefix", profile_name, tostring(os.date("%Y-%m-%d %H-%M-%S")))
 
-	if type(presets) ~= "table" then
-		presets = {}
+	if type(profiles) ~= "table" then
+		profiles = {}
 	end
 
 	local backup_name = base
 	local index = 2
 
-	while presets[backup_name] do
+	while profiles[backup_name] do
 		backup_name = string.format("%s (%d)", base, index)
 		index = index + 1
 	end
@@ -511,13 +533,13 @@ Core.backup_global_settings = function(name)
 		return false
 	end
 
-	local presets = Core.get_global_preset_store()
+	local profiles = Core.get_global_profile_store()
 
-	presets[Core.make_backup_name(name, presets)] = {
+	profiles[Core.make_backup_name(name, profiles)] = {
 		mods = mods,
 		backup = true,
 	}
-	Core.save_global_preset_store(presets)
+	Core.save_global_profile_store(profiles)
 
 	return true
 end
@@ -529,17 +551,17 @@ Core.backup_mod_settings = function(target_mod_name, name)
 		return false
 	end
 
-	local store, presets = Core.get_mod_preset_bucket(target_mod_name, true)
+	local store, profiles = Core.get_mod_profile_bucket(target_mod_name, true)
 
-	if type(presets) ~= "table" then
+	if type(profiles) ~= "table" then
 		return false
 	end
 
-	presets[Core.make_backup_name(name, presets)] = {
+	profiles[Core.make_backup_name(name, profiles)] = {
 		settings = settings,
 		backup = true,
 	}
-	Core.save_preset_store(store)
+	Core.save_profile_store(store)
 
 	return true
 end
@@ -562,12 +584,12 @@ Core.is_global_scope = function(scope)
 	return not scope or scope.kind == "global" or scope.mod_name == nil
 end
 
-Core.preset_store_key = function(scope)
+Core.profile_store_key = function(scope)
 	if Core.is_global_scope(scope) then
 		return nil
 	end
 
-	local store = Core.get_preset_store()
+	local store = Core.get_profile_store()
 	local raw_name = scope.mod_name
 	local mod_name = Utils.resolve_mod_name(raw_name) or raw_name
 
@@ -589,8 +611,8 @@ Core.preset_store_key = function(scope)
 		return display_name
 	end
 
-	for key, presets in pairs(store) do
-		if type(presets) == "table" and Utils.resolve_mod_name(key) == mod_name then
+	for key, profiles in pairs(store) do
+		if type(profiles) == "table" and Utils.resolve_mod_name(key) == mod_name then
 			return key
 		end
 	end
@@ -598,17 +620,17 @@ Core.preset_store_key = function(scope)
 	return mod_name
 end
 
-Core.get_mod_preset_bucket = function(target_mod_name, create)
-	local store = Core.get_preset_store()
-	local key = Core.preset_store_key(Core.make_mod_scope(target_mod_name))
-	local presets = key and store[key] or nil
+Core.get_mod_profile_bucket = function(target_mod_name, create)
+	local store = Core.get_profile_store()
+	local key = Core.profile_store_key(Core.make_mod_scope(target_mod_name))
+	local profiles = key and store[key] or nil
 
-	if type(presets) ~= "table" and create and key then
-		presets = {}
-		store[key] = presets
+	if type(profiles) ~= "table" and create and key then
+		profiles = {}
+		store[key] = profiles
 	end
 
-	return store, type(presets) == "table" and presets or nil, key
+	return store, type(profiles) == "table" and profiles or nil, key
 end
 
 Core.scope_key = function(scope)
@@ -621,46 +643,46 @@ end
 
 Core.scope_display_name = function(scope)
 	if Core.is_global_scope(scope) then
-		return mod:localize("preset_editor_all_mods")
+		return mod:localize("profile_manager_all_mods")
 	end
 
 	return Utils.get_display_mod_name(scope.mod_name)
 end
 
-Core.get_scope_presets = function(scope)
+Core.get_scope_profiles = function(scope)
 	if Core.is_global_scope(scope) then
-		return Core.get_global_preset_store()
+		return Core.get_global_profile_store()
 	end
 
-	local store = Core.get_preset_store()
-	local key = Core.preset_store_key(scope)
-	local presets = key and store[key] or nil
+	local store = Core.get_profile_store()
+	local key = Core.profile_store_key(scope)
+	local profiles = key and store[key] or nil
 
-	return type(presets) == "table" and presets or {}
+	return type(profiles) == "table" and profiles or {}
 end
 
-Core.save_scope_presets = function(scope, presets)
-	if type(presets) ~= "table" then
+Core.save_scope_profiles = function(scope, profiles)
+	if type(profiles) ~= "table" then
 		return
 	end
 
 	if Core.is_global_scope(scope) then
-		Core.save_global_preset_store(presets)
+		Core.save_global_profile_store(profiles)
 		return
 	end
 
-	local store = Core.get_preset_store()
-	local key = Core.preset_store_key(scope) or Utils.resolve_mod_name(scope.mod_name) or scope.mod_name
+	local store = Core.get_profile_store()
+	local key = Core.profile_store_key(scope) or Utils.resolve_mod_name(scope.mod_name) or scope.mod_name
 
-	store[key] = presets
-	Core.save_preset_store(store)
+	store[key] = profiles
+	Core.save_profile_store(store)
 end
 
-Core.get_scope_preset = function(scope, name)
-	local presets = Core.get_scope_presets(scope)
-	local preset = name and presets[name]
+Core.get_scope_profile = function(scope, name)
+	local profiles = Core.get_scope_profiles(scope)
+	local profile = name and profiles[name]
 
-	return type(preset) == "table" and preset or nil
+	return type(profile) == "table" and profile or nil
 end
 
 Core.normalize_global_mods = function(mods)
@@ -685,24 +707,24 @@ Core.normalize_global_mods = function(mods)
 	return normalized
 end
 
-Core.get_preset_settings = function(scope, preset)
-	if type(preset) ~= "table" then
+Core.get_profile_settings = function(scope, profile)
+	if type(profile) ~= "table" then
 		return nil
 	end
 
 	if Core.is_global_scope(scope) then
-		return Core.normalize_global_mods(preset.mods)
+		return Core.normalize_global_mods(profile.mods)
 	end
 
-	return type(preset.settings) == "table" and preset.settings or nil
+	return type(profile.settings) == "table" and profile.settings or nil
 end
 
-Core.get_preset_names = function(scope)
+Core.get_profile_names = function(scope)
 	local names = {}
-	local presets = Core.get_scope_presets(scope)
+	local profiles = Core.get_scope_profiles(scope)
 
-	for name, preset in pairs(presets) do
-		if Core.get_preset_settings(scope, preset) then
+	for name, profile in pairs(profiles) do
+		if Core.get_profile_settings(scope, profile) then
 			names[#names + 1] = name
 		end
 	end
@@ -712,21 +734,21 @@ Core.get_preset_names = function(scope)
 	return names
 end
 
-Core.scope_capture_settings = function(scope, preset_settings)
+Core.scope_capture_settings = function(scope, profile_settings)
 	if Core.is_global_scope(scope) then
-		return type(preset_settings) == "table" and capture_global_preset_settings(preset_settings)
+		return type(profile_settings) == "table" and capture_global_profile_settings(profile_settings)
 			or Core.capture_all_settings()
 	end
 
-	return Core.capture_settings(scope.mod_name, preset_settings)
+	return Core.capture_settings(scope.mod_name, profile_settings)
 end
 
-Core.extend_snapshot = function(snapshot, scope, preset_settings)
-	if type(snapshot) ~= "table" or type(preset_settings) ~= "table" then
+Core.extend_snapshot = function(snapshot, scope, profile_settings)
+	if type(snapshot) ~= "table" or type(profile_settings) ~= "table" then
 		return snapshot
 	end
 
-	local additions = Core.scope_capture_settings(scope, preset_settings)
+	local additions = Core.scope_capture_settings(scope, profile_settings)
 
 	if not additions then
 		return snapshot
@@ -762,7 +784,7 @@ end
 
 Core.build_payload = function(name, settings, target_mod_name)
 	return {
-		format = Constants.PRESET_FORMAT,
+		format = Constants.PROFILE_FORMAT,
 		mod_name = target_mod_name,
 		name = name,
 		settings = settings,
@@ -771,26 +793,26 @@ end
 
 Core.build_global_payload = function(name, mods)
 	return {
-		format = Constants.GLOBAL_PRESET_FORMAT,
+		format = Constants.GLOBAL_PROFILE_FORMAT,
 		name = name,
 		mods = mods,
 	}
 end
 
-Core.preserve_assignment_fields = function(existing, preset)
-	if type(existing) ~= "table" or type(preset) ~= "table" then
-		return preset
+Core.preserve_assignment_fields = function(existing, profile)
+	if type(existing) ~= "table" or type(profile) ~= "table" then
+		return profile
 	end
 
 	if type(existing.characters) == "table" then
-		preset.characters = Utils.clone(existing.characters)
+		profile.characters = Utils.clone(existing.characters)
 	end
 
 	if type(existing.character_names) == "table" then
-		preset.character_names = Utils.clone(existing.character_names)
+		profile.character_names = Utils.clone(existing.character_names)
 	end
 
-	return preset
+	return profile
 end
 
 Core.refresh_options_view = function(view, target_mod_name)
@@ -800,7 +822,7 @@ Core.refresh_options_view = function(view, target_mod_name)
 
 	mod._tab_inject_state = {}
 	mod._gen_tabs_toggle_widgets = {}
-	mod._preset_editor_widgets = {}
+	mod._profile_manager_widgets = {}
 
 	local dmf = Utils.get_dmf()
 
@@ -859,7 +881,7 @@ Core.apply_settings = function(view, target_mod_name, settings, target_label, de
 	local target_mod = mod_name and get_mod(mod_name) or nil
 
 	if not target_mod or type(settings) ~= "table" then
-		message(view, mod:localize("preset_editor_error_title"), mod:localize("preset_editor_target_mod_missing"))
+		message(view, mod:localize("profile_manager_error_title"), mod:localize("profile_manager_target_mod_missing"))
 		return
 	end
 
@@ -898,15 +920,15 @@ Core.apply_settings = function(view, target_mod_name, settings, target_label, de
 	if target_label then
 		message(
 			view,
-			mod:localize("preset_editor_applied_title"),
-			mod:localize("preset_editor_applied", tostring(target_label))
+			mod:localize("profile_manager_applied_title"),
+			mod:localize("profile_manager_applied", tostring(target_label))
 		)
 	end
 end
 
 Core.apply_global_settings = function(view, mods, target_label, defer_flush)
 	if type(mods) ~= "table" then
-		message(view, mod:localize("preset_editor_error_title"), mod:localize("preset_editor_global_unreadable"))
+		message(view, mod:localize("profile_manager_error_title"), mod:localize("profile_manager_global_unreadable"))
 		return
 	end
 
@@ -956,8 +978,8 @@ Core.apply_global_settings = function(view, mods, target_label, defer_flush)
 	if target_label then
 		message(
 			view,
-			mod:localize("preset_editor_applied_title"),
-			mod:localize("preset_editor_applied_global", tostring(target_label))
+			mod:localize("profile_manager_applied_title"),
+			mod:localize("profile_manager_applied_global", tostring(target_label))
 		)
 	end
 end
@@ -979,17 +1001,17 @@ Core.flush_settings = function()
 end
 
 Core.invalidate_setting = function(setting_id)
-	if setting_id == Constants.PRESETS_SETTING then
-		presets_enabled_cache = nil
+	if setting_id == Constants.PROFILES_SETTING then
+		profiles_enabled_cache = nil
 	end
 
 	table.clear(setting_ids_cache)
 end
 
-Core.presets_enabled = function()
-	if presets_enabled_cache == nil then
-		presets_enabled_cache = mod:get(Constants.PRESETS_SETTING) ~= false
+Core.profiles_enabled = function()
+	if profiles_enabled_cache == nil then
+		profiles_enabled_cache = mod:get(Constants.PROFILES_SETTING) ~= false
 	end
 
-	return presets_enabled_cache
+	return profiles_enabled_cache
 end

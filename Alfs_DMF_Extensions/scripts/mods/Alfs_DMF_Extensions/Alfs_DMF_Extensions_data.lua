@@ -1,5 +1,17 @@
 local mod = get_mod("Alfs_DMF_Extensions")
 
+local legacy_profiles_enabled = mod:get("enable_presets")
+
+if mod:get("enable_profiles") == nil and legacy_profiles_enabled ~= nil then
+	mod:set("enable_profiles", legacy_profiles_enabled)
+end
+
+local legacy_notification_enabled = mod:get("enable_preset_load_notification")
+
+if mod:get("enable_profile_load_notification") == nil and legacy_notification_enabled ~= nil then
+	mod:set("enable_profile_load_notification", legacy_notification_enabled)
+end
+
 mod.default_tab = Localize("loc_settings_menu_group_other_settings") or mod:localize("default_tab") or "Other"
 
 mod.settings_widgets = {}
@@ -38,21 +50,21 @@ table.insert(mod.settings_widgets, {
 			tooltip = "mod_name_pizazz_tooltip",
 		},
 		{
-			setting_id = "enable_presets",
+			setting_id = "enable_profiles",
 			type = "checkbox",
 			default_value = true,
-			tooltip = "enable_presets_tooltip",
+			tooltip = "enable_profiles_tooltip",
 			on_activated = function(value)
-				if value == false and type(mod._close_preset_panel_if_open) == "function" then
-					mod._close_preset_panel_if_open()
+				if value == false and type(mod._close_profile_panel_if_open) == "function" then
+					mod._close_profile_panel_if_open()
 				end
 			end,
 		},
 		{
-			setting_id = "enable_preset_load_notification",
+			setting_id = "enable_profile_load_notification",
 			type = "checkbox",
 			default_value = true,
-			tooltip = "enable_preset_load_notification_tooltip",
+			tooltip = "enable_profile_load_notification_tooltip",
 		},
 		{
 			setting_id = "enable_mod_tabs",

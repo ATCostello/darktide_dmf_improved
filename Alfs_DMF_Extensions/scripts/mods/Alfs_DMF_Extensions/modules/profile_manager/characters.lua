@@ -3,8 +3,8 @@ local mod = get_mod("Alfs_DMF_Extensions")
 local Archetypes = require("scripts/settings/archetype/archetypes")
 local ProfileUtils = require("scripts/utilities/profile_utils")
 
-local Utils = mod._preset_utils
-local Core = mod._preset_core
+local Utils = mod._profile_utils
+local Core = mod._profile_core
 
 local function connection_is_initialized()
 	local connection_manager = Managers and Managers.connection
@@ -14,8 +14,8 @@ local function connection_is_initialized()
 		and connection_manager:is_initialized() == true
 end
 
-local Characters = mod._preset_characters or {}
-mod._preset_characters = Characters
+local Characters = mod._profile_characters or {}
+mod._profile_characters = Characters
 
 local AUTO_APPLY_DELAY = 0.25
 local AUTO_APPLY_MIN_UPDATES = 3
@@ -131,19 +131,19 @@ Characters.get_active_options_view = function()
 	return ui:view_instance("dmf_options_view")
 end
 
-Characters.get_assigned_preset = function(scope, character_id)
+Characters.get_assigned_profile = function(scope, character_id)
 	if not character_id then
 		return nil, nil
 	end
 
-	for name, preset in pairs(Core.get_scope_presets(scope)) do
+	for name, profile in pairs(Core.get_scope_profiles(scope)) do
 		if
-			type(preset) == "table"
-			and Core.get_preset_settings(scope, preset)
-			and type(preset.characters) == "table"
-			and preset.characters[character_id]
+			type(profile) == "table"
+			and Core.get_profile_settings(scope, profile)
+			and type(profile.characters) == "table"
+			and profile.characters[character_id]
 		then
-			return name, preset
+			return name, profile
 		end
 	end
 
@@ -153,10 +153,10 @@ end
 Characters.get_auto_scopes = function()
 	local scopes = { Core.make_global_scope() }
 
-	for mod_name, presets in pairs(Core.get_preset_store()) do
+	for mod_name, profiles in pairs(Core.get_profile_store()) do
 		local resolved_name = Utils.resolve_mod_name(mod_name)
 
-		if resolved_name and get_mod(resolved_name) and type(presets) == "table" then
+		if resolved_name and get_mod(resolved_name) and type(profiles) == "table" then
 			scopes[#scopes + 1] = Core.make_mod_scope(resolved_name)
 		end
 	end
@@ -164,12 +164,12 @@ Characters.get_auto_scopes = function()
 	return scopes
 end
 
-Characters.assigned_preset_text = function(character_id)
+Characters.assigned_profile_text = function(character_id)
 	if not character_id then
 		return ""
 	end
 
-	local assignments = Characters.get_assigned_presets(character_id)
+	local assignments = Characters.get_assigned_profiles(character_id)
 	local max_entries = 3
 	local names = {}
 
@@ -183,7 +183,7 @@ Characters.assigned_preset_text = function(character_id)
 	local remaining = #assignments - #names
 
 	if remaining > 0 then
-		local suffix = mod:localize("preset_editor_more_assigned_presets", tostring(remaining))
+		local suffix = mod:localize("profile_manager_more_assigned_profiles", tostring(remaining))
 
 		text = text ~= "" and (text .. "  |  " .. suffix) or suffix
 	end
@@ -191,9 +191,9 @@ Characters.assigned_preset_text = function(character_id)
 	return text
 end
 
-mod._preset_panel_assigned_preset_text = Characters.assigned_preset_text
+mod._profile_panel_assigned_profile_text = Characters.assigned_profile_text
 
-Characters.get_assigned_presets = function(character_id)
+Characters.get_assigned_profiles = function(character_id)
 	local result = {}
 
 	if not character_id then
@@ -204,9 +204,9 @@ Characters.get_assigned_presets = function(character_id)
 		local scope_name = Core.scope_display_name(scope) or tostring(scope and scope.mod_name or "")
 		local is_global = Core.is_global_scope(scope)
 
-		for _, name in ipairs(Core.get_preset_names(scope)) do
-			local preset = Core.get_scope_preset(scope, name)
-			local characters = preset and preset.characters
+		for _, name in ipairs(Core.get_profile_names(scope)) do
+			local profile = Core.get_scope_profile(scope, name)
+			local characters = profile and profile.characters
 
 			if type(characters) == "table" and characters[character_id] then
 				local display_name = name
@@ -219,7 +219,7 @@ Characters.get_assigned_presets = function(character_id)
 					scope = scope,
 					scope_name = scope_name,
 					name = name,
-					preset = preset,
+					profile = profile,
 					display_name = display_name,
 				}
 			end
@@ -229,14 +229,14 @@ Characters.get_assigned_presets = function(character_id)
 	return result
 end
 
-mod._preset_panel_get_character_assignments = Characters.get_assigned_presets
+mod._profile_panel_get_character_assignments = Characters.get_assigned_profiles
 
 Characters.display_name_for_character = function(character_id)
 	if not character_id then
 		return ""
 	end
 
-	for _, profile in ipairs(mod._preset_character_profiles or {}) do
+	for _, profile in ipairs(mod._profile_character_profiles or {}) do
 		if type(profile) == "table" and profile.character_id == character_id then
 			return Characters.profile_display_name(profile) or character_id
 		end
@@ -255,7 +255,7 @@ Characters.has_auto_work = function(character_id)
 	for _, scope in ipairs(Characters.get_auto_scopes()) do
 		local key = Core.scope_key(scope)
 		local state = auto_apply_state.scopes[key] or {}
-		local name = Characters.get_assigned_preset(scope, character_id)
+		local name = Characters.get_assigned_profile(scope, character_id)
 
 		if name or state.snapshot then
 			return true
@@ -314,10 +314,10 @@ Characters.update_auto_sync = function(t)
 	auto_apply_state.queued_character_id = nil
 	auto_apply_state.queued_update_count = 0
 	auto_apply_state.queued_at_t = nil
-	Characters.sync_auto_presets(character_id)
+	Characters.sync_auto_profiles(character_id)
 end
 
-Characters.sync_auto_presets = function(character_id)
+Characters.sync_auto_profiles = function(character_id)
 	if not character_id or character_id == auto_apply_state.character_id then
 		return
 	end
@@ -334,21 +334,21 @@ Characters.sync_auto_presets = function(character_id)
 	for _, scope in ipairs(Characters.get_auto_scopes()) do
 		local key = Core.scope_key(scope)
 		local state = auto_apply_state.scopes[key] or {}
-		local name, preset = Characters.get_assigned_preset(scope, character_id)
-		local preset_settings = Core.get_preset_settings(scope, preset)
+		local name, profile = Characters.get_assigned_profile(scope, character_id)
+		local profile_settings = Core.get_profile_settings(scope, profile)
 
-		if name and preset_settings then
+		if name and profile_settings then
 			if not state.snapshot then
-				state.snapshot = Core.scope_capture_settings(scope, preset_settings)
+				state.snapshot = Core.scope_capture_settings(scope, profile_settings)
 
 				if state.snapshot and not next(state.snapshot) then
 					state.snapshot = nil
 				end
 			else
-				state.snapshot = Core.extend_snapshot(state.snapshot, scope, preset_settings)
+				state.snapshot = Core.extend_snapshot(state.snapshot, scope, profile_settings)
 			end
 
-			Core.apply_scope_settings(scope, preset_settings, nil, nil, false, true)
+			Core.apply_scope_settings(scope, profile_settings, nil, nil, false, true)
 			state.applied_name = name
 
 			if Core.is_global_scope(scope) then
@@ -372,13 +372,13 @@ Characters.sync_auto_presets = function(character_id)
 	Core.flush_settings()
 	Core.set_silent(false)
 
-	local show_loaded_preset = mod:get("enable_preset_load_notification")
+	local show_loaded_profile = mod:get("enable_profile_load_notification")
 
-	if show_loaded_preset ~= false and (#applied_names > 0 or restored) then
-		local preset_text = #applied_names > 0 and table.concat(applied_names, "\n")
-			or mod:localize("preset_editor_auto_apply_restore")
+	if show_loaded_profile ~= false and (#applied_names > 0 or restored) then
+		local profile_text = #applied_names > 0 and table.concat(applied_names, "\n")
+			or mod:localize("profile_manager_auto_apply_restore")
 
-		Utils.notify(mod:localize("preset_editor_auto_apply_start", preset_text, ""))
+		Utils.notify(mod:localize("profile_manager_auto_apply_start", profile_text, ""))
 	end
 
 	if (Core.apply_change_count or 0) > changes_before then
@@ -390,15 +390,15 @@ Characters.sync_auto_presets = function(character_id)
 	end
 end
 
-mod._sync_auto_presets = function(character_id)
-	Characters.sync_auto_presets(character_id)
+mod._sync_auto_profiles = function(character_id)
+	Characters.sync_auto_profiles(character_id)
 end
 
-mod._queue_auto_presets = function(character_id)
+mod._queue_auto_profiles = function(character_id)
 	Characters.queue_auto_sync(character_id)
 end
 
-mod._update_auto_presets = function(t)
+mod._update_auto_profiles = function(t)
 	if t ~= nil and t == auto_apply_state.last_update_t then
 		return
 	end
@@ -407,7 +407,7 @@ mod._update_auto_presets = function(t)
 	Characters.update_auto_sync(t)
 end
 
-mod._sync_auto_presets_with_current_player = function()
+mod._sync_auto_profiles_with_current_player = function()
 	Characters.queue_auto_sync(Characters.get_current_character_id())
 end
 
@@ -451,7 +451,7 @@ Characters.install_hooks = function()
 	then
 		mod:hook_safe(state_main_menu, "_set_profiles", function(_, profiles)
 			if type(profiles) == "table" then
-				mod._preset_character_profiles = profiles
+				mod._profile_character_profiles = profiles
 			end
 		end)
 
@@ -464,7 +464,7 @@ mod._install_character_hooks = Characters.install_hooks
 local function profile_level(profile)
 	local level = type(profile) == "table" and profile.current_level or nil
 
-	return level and (mod:localize("preset_editor_level_prefix") .. tostring(level)) or ""
+	return level and (mod:localize("profile_manager_level_prefix") .. tostring(level)) or ""
 end
 
 Characters.build_profile_list = function(profiles_list)
@@ -486,7 +486,7 @@ Characters.build_profile_list = function(profiles_list)
 					archetype_name = Characters.archetype_display_name(archetype),
 					profile = profile,
 					level = profile_level(profile),
-					title = Characters.assigned_preset_text(id),
+					title = Characters.assigned_profile_text(id),
 				}
 			end
 		end
@@ -502,7 +502,7 @@ Characters.build_profile_list = function(profiles_list)
 			archetype_name = Characters.archetype_display_name(archetype),
 			profile = profile,
 			level = profile_level(profile),
-			title = Characters.assigned_preset_text(current_id),
+			title = Characters.assigned_profile_text(current_id),
 		}
 	end
 
@@ -518,7 +518,7 @@ Characters.get_profiles = function(callback)
 		return
 	end
 
-	local profiles = mod._preset_character_profiles
+	local profiles = mod._profile_character_profiles
 	local called = false
 
 	local function finish(result)
@@ -543,8 +543,8 @@ Characters.get_profiles = function(callback)
 
 		if promise and type(promise.next) == "function" then
 			promise:next(function(data)
-				mod._preset_character_profiles = type(data) == "table" and data.profiles or {}
-				finish(Characters.build_profile_list(mod._preset_character_profiles))
+				mod._profile_character_profiles = type(data) == "table" and data.profiles or {}
+				finish(Characters.build_profile_list(mod._profile_character_profiles))
 			end)
 
 			return
@@ -554,59 +554,59 @@ Characters.get_profiles = function(callback)
 	finish(Characters.build_profile_list({}))
 end
 
-mod._preset_panel_get_characters = function(callback)
+mod._profile_panel_get_characters = function(callback)
 	Characters.get_profiles(callback)
 end
 
-mod._preset_panel_is_character_assigned = function(scope, name, character_id)
-	local preset = Core.get_scope_preset(scope, name)
-	local characters = preset and preset.characters
+mod._profile_panel_is_character_assigned = function(scope, name, character_id)
+	local profile = Core.get_scope_profile(scope, name)
+	local characters = profile and profile.characters
 
 	return type(characters) == "table" and characters[character_id] == true
 end
 
-mod._preset_panel_toggle_character = function(scope, name, character_id, character_name)
+mod._profile_panel_toggle_character = function(scope, name, character_id, character_name)
 	if not character_id then
 		return
 	end
 
-	local presets = Core.get_scope_presets(scope)
-	local preset = presets[name]
+	local profiles = Core.get_scope_profiles(scope)
+	local profile = profiles[name]
 
-	if type(preset) ~= "table" then
+	if type(profile) ~= "table" then
 		return
 	end
 
-	preset.characters = type(preset.characters) == "table" and preset.characters or {}
-	preset.character_names = type(preset.character_names) == "table" and preset.character_names or {}
+	profile.characters = type(profile.characters) == "table" and profile.characters or {}
+	profile.character_names = type(profile.character_names) == "table" and profile.character_names or {}
 
 	local assigned
 
-	if preset.characters[character_id] then
-		preset.characters[character_id] = nil
-		preset.character_names[character_id] = nil
+	if profile.characters[character_id] then
+		profile.characters[character_id] = nil
+		profile.character_names[character_id] = nil
 		assigned = false
 	else
-		for other_name, other_preset in pairs(presets) do
-			if other_name ~= name and type(other_preset) == "table" then
-				local other_characters = other_preset.characters
+		for other_name, other_profile in pairs(profiles) do
+			if other_name ~= name and type(other_profile) == "table" then
+				local other_characters = other_profile.characters
 
 				if type(other_characters) == "table" and other_characters[character_id] then
 					other_characters[character_id] = nil
 
-					if type(other_preset.character_names) == "table" then
-						other_preset.character_names[character_id] = nil
+					if type(other_profile.character_names) == "table" then
+						other_profile.character_names[character_id] = nil
 					end
 				end
 			end
 		end
 
-		preset.characters[character_id] = true
-		preset.character_names[character_id] = character_name or character_id
+		profile.characters[character_id] = true
+		profile.character_names[character_id] = character_name or character_id
 		assigned = true
 	end
 
-	Core.save_scope_presets(scope, presets)
+	Core.save_scope_profiles(scope, profiles)
 
 	return assigned
 end

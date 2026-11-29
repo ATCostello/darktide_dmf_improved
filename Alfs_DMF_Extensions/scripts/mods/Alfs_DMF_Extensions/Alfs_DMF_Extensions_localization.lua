@@ -145,29 +145,29 @@ mod.localisation = {
 		["zh-cn"] = "切换模组名称的彩虹颜色效果。需要重新加载。\n启用后，每次滚动模组菜单时你都会获得小小的愉悦体验。\n禁用后，你将失去彩虹点缀（但我仍然爱你）。",
 		["zh-tw"] = "切換模組名稱的彩虹顏色效果。需要重新載入。\n啟用後，每次滾動模組選單時你都會獲得小小的愉悅體驗。\n停用後，你將成為一般的黑暗潮汐玩家，失去彩虹點綴（但我仍然愛你）。",
 	},
-	enable_presets = {
-		en = "Enable Presets",
-		ru = "Включить пресеты",
-		["zh-cn"] = "启用预设",
-		["zh-tw"] = "啟用預設",
+	enable_profiles = {
+		en = "Enable Profiles",
+		ru = "Включить профили",
+		["zh-cn"] = "启用配置",
+		["zh-tw"] = "啟用設定檔",
 	},
-	enable_presets_tooltip = {
-		en = "Shows the preset cog buttons beside each mod name and beside MOD OPTIONS. Disable this to hide every preset control.",
-		ru = "Показывает кнопки пресетов рядом с каждым названием мода и рядом с MOD OPTIONS. Отключите, чтобы скрыть все элементы управления пресетами.",
-		["zh-cn"] = "在每个模组名称旁边和 MOD OPTIONS 旁边显示预设按钮。禁用后可隐藏所有预设控件。",
-		["zh-tw"] = "在每個模組名稱旁邊與 MOD OPTIONS 旁邊顯示預設按鈕。停用後可隱藏所有預設控制項。",
+	enable_profiles_tooltip = {
+		en = "Shows the profile cog buttons beside each mod name and beside MOD OPTIONS. Disable this to hide every profile control.",
+		ru = "Показывает кнопки профилей рядом с каждым названием мода и рядом с MOD OPTIONS. Отключите, чтобы скрыть все элементы управления профилями.",
+		["zh-cn"] = "在每个模组名称旁边和 MOD OPTIONS 旁边显示配置按钮。禁用后可隐藏所有配置控件。",
+		["zh-tw"] = "在每個模組名稱旁邊與 MOD OPTIONS 旁邊顯示設定檔按鈕。停用後可隱藏所有設定檔控制項。",
 	},
-	enable_preset_load_notification = {
-		en = "Preset Load Notification",
-		ru = "Уведомление о загрузке пресета",
-		["zh-cn"] = "预设加载通知",
-		["zh-tw"] = "預設載入通知",
+	enable_profile_load_notification = {
+		en = "Profile Load Notification",
+		ru = "Уведомление о загрузке профиля",
+		["zh-cn"] = "配置加载通知",
+		["zh-tw"] = "設定檔載入通知",
 	},
-	enable_preset_load_notification_tooltip = {
-		en = 'Shows the "LOADED PRESET" notification when switching characters automatically applies a preset.',
-		ru = 'Показывает уведомление "LOADED PRESET" при автоматическом применении пресета при смене персонажа.',
-		["zh-cn"] = "在切换角色自动应用预设时显示“LOADED PRESET”通知。",
-		["zh-tw"] = "在切換角色自動套用預設時顯示「LOADED PRESET」通知。",
+	enable_profile_load_notification_tooltip = {
+		en = 'Shows the "LOADED PROFILE" notification when switching characters automatically applies a profile.',
+		ru = 'Показывает уведомление "LOADED PROFILE" при автоматическом применении профиля при смене персонажа.',
+		["zh-cn"] = "在切换角色自动应用配置时显示“LOADED PROFILE”通知。",
+		["zh-tw"] = "在切換角色自動套用設定檔時顯示「LOADED PROFILE」通知。",
 	},
 	enable_scroll_position_saving = {
 		en = "Scroll Position Saving",
@@ -357,793 +357,793 @@ mod.localisation = {
 		["zh-cn"] = "切换此模组的标签页。",
 		["zh-tw"] = "切換此模組的分頁。",
 	},
-	preset_editor_button = {
-		en = "Presets...",
-		ru = "Presets...",
-		["zh-cn"] = "Presets...",
-		["zh-tw"] = "Presets...",
+	profile_manager_button = {
+		en = "Profiles...",
+		ru = "Profiles...",
+		["zh-cn"] = "Profiles...",
+		["zh-tw"] = "Profiles...",
 	},
-	preset_editor_tooltip = {
-		en = "Save, load, export, and import presets for this mod.",
-		ru = "Save, load, export, and import presets for this mod.",
-		["zh-cn"] = "Save, load, export, and import presets for this mod.",
-		["zh-tw"] = "Save, load, export, and import presets for this mod.",
+	profile_manager_tooltip = {
+		en = "Save, load, export, and import profiles for this mod.",
+		ru = "Save, load, export, and import profiles for this mod.",
+		["zh-cn"] = "Save, load, export, and import profiles for this mod.",
+		["zh-tw"] = "Save, load, export, and import profiles for this mod.",
 	},
-	preset_editor_title = {
-		en = "Preset Editor",
-		ru = "Preset Editor",
-		["zh-cn"] = "Preset Editor",
-		["zh-tw"] = "Preset Editor",
+	profile_manager_title = {
+		en = "Profile Manager",
+		ru = "Profile Manager",
+		["zh-cn"] = "Profile Manager",
+		["zh-tw"] = "Profile Manager",
 	},
-	preset_editor_description = {
-		en = "Saved presets for %s.",
-		ru = "Saved presets for %s.",
-		["zh-cn"] = "Saved presets for %s.",
-		["zh-tw"] = "Saved presets for %s.",
+	profile_manager_description = {
+		en = "Saved profiles for %s.",
+		ru = "Saved profiles for %s.",
+		["zh-cn"] = "Saved profiles for %s.",
+		["zh-tw"] = "Saved profiles for %s.",
 	},
-	preset_editor_all_mods = {
-		en = "Global Presets",
-		ru = "Global Presets",
-		["zh-cn"] = "Global Presets",
-		["zh-tw"] = "Global Presets",
+	profile_manager_all_mods = {
+		en = "Global Profiles",
+		ru = "Global Profiles",
+		["zh-cn"] = "Global Profiles",
+		["zh-tw"] = "Global Profiles",
 	},
-	preset_editor_global_title = {
-		en = "Global Presets",
-		ru = "Global Presets",
-		["zh-cn"] = "Global Presets",
-		["zh-tw"] = "Global Presets",
+	profile_manager_global_title = {
+		en = "Global Profiles",
+		ru = "Global Profiles",
+		["zh-cn"] = "Global Profiles",
+		["zh-tw"] = "Global Profiles",
 	},
-	preset_editor_global_description = {
-		en = "Saved presets for all mod options.",
-		ru = "Saved presets for all mod options.",
-		["zh-cn"] = "Saved presets for all mod options.",
-		["zh-tw"] = "Saved presets for all mod options.",
+	profile_manager_global_description = {
+		en = "Saved profiles for all mod options.",
+		ru = "Saved profiles for all mod options.",
+		["zh-cn"] = "Saved profiles for all mod options.",
+		["zh-tw"] = "Saved profiles for all mod options.",
 	},
-	preset_editor_global_tooltip = {
-		en = "Save, load, export, and import presets for all mods.",
-		ru = "Save, load, export, and import presets for all mods.",
-		["zh-cn"] = "Save, load, export, and import presets for all mods.",
-		["zh-tw"] = "Save, load, export, and import presets for all mods.",
+	profile_manager_global_tooltip = {
+		en = "Save, load, export, and import profiles for all mods.",
+		ru = "Save, load, export, and import profiles for all mods.",
+		["zh-cn"] = "Save, load, export, and import profiles for all mods.",
+		["zh-tw"] = "Save, load, export, and import profiles for all mods.",
 	},
-	preset_editor_presets = {
-		en = "Presets",
-		ru = "Presets",
-		["zh-cn"] = "Presets",
-		["zh-tw"] = "Presets",
+	profile_manager_profiles = {
+		en = "Profiles",
+		ru = "Profiles",
+		["zh-cn"] = "Profiles",
+		["zh-tw"] = "Profiles",
 	},
-	preset_editor_no_presets = {
+	profile_manager_no_profiles = {
 		en = "++ RECORDS NOT FOUND ++",
 		ru = "++ RECORDS NOT FOUND ++",
 		["zh-cn"] = "++ RECORDS NOT FOUND ++",
 		["zh-tw"] = "++ RECORDS NOT FOUND ++",
 	},
-	preset_editor_selected = {
+	profile_manager_selected = {
 		en = "++ ACTIVE RECORD: %s ++",
 		ru = "++ ACTIVE RECORD: %s ++",
 		["zh-cn"] = "++ ACTIVE RECORD: %s ++",
 		["zh-tw"] = "++ ACTIVE RECORD: %s ++",
 	},
-	preset_editor_viewing_presets_for_mod = {
-		en = "++ VIEWING PRESETS FOR MOD: %s ++",
-		ru = "++ VIEWING PRESETS FOR MOD: %s ++",
-		["zh-cn"] = "++ VIEWING PRESETS FOR MOD: %s ++",
-		["zh-tw"] = "++ VIEWING PRESETS FOR MOD: %s ++",
+	profile_manager_viewing_profiles_for_mod = {
+		en = "++ VIEWING PROFILES FOR MOD: %s ++",
+		ru = "++ VIEWING PROFILES FOR MOD: %s ++",
+		["zh-cn"] = "++ VIEWING PROFILES FOR MOD: %s ++",
+		["zh-tw"] = "++ VIEWING PROFILES FOR MOD: %s ++",
 	},
-	preset_editor_select_preset_hint = {
-		en = "++ NO PRESET SELECTED ++",
-		ru = "++ NO PRESET SELECTED ++",
-		["zh-cn"] = "++ NO PRESET SELECTED ++",
-		["zh-tw"] = "++ NO PRESET SELECTED ++",
+	profile_manager_select_profile_hint = {
+		en = "++ NO PROFILE SELECTED ++",
+		ru = "++ NO PROFILE SELECTED ++",
+		["zh-cn"] = "++ NO PROFILE SELECTED ++",
+		["zh-tw"] = "++ NO PROFILE SELECTED ++",
 	},
-	preset_editor_apply = {
-		en = "Apply selected preset",
-		ru = "Apply selected preset",
-		["zh-cn"] = "Apply selected preset",
-		["zh-tw"] = "Apply selected preset",
+	profile_manager_apply = {
+		en = "Apply selected profile",
+		ru = "Apply selected profile",
+		["zh-cn"] = "Apply selected profile",
+		["zh-tw"] = "Apply selected profile",
 	},
-	preset_editor_save = {
+	profile_manager_save = {
 		en = "Save current settings",
 		ru = "Save current settings",
 		["zh-cn"] = "Save current settings",
 		["zh-tw"] = "Save current settings",
 	},
-	preset_editor_import = {
-		en = "Import preset",
-		ru = "Import preset",
-		["zh-cn"] = "Import preset",
-		["zh-tw"] = "Import preset",
+	profile_manager_import = {
+		en = "Import profile",
+		ru = "Import profile",
+		["zh-cn"] = "Import profile",
+		["zh-tw"] = "Import profile",
 	},
-	preset_editor_export = {
-		en = "Export selected preset",
-		ru = "Export selected preset",
-		["zh-cn"] = "Export selected preset",
-		["zh-tw"] = "Export selected preset",
+	profile_manager_export = {
+		en = "Export selected profile",
+		ru = "Export selected profile",
+		["zh-cn"] = "Export selected profile",
+		["zh-tw"] = "Export selected profile",
 	},
-	preset_editor_export_current = {
+	profile_manager_export_current = {
 		en = "Export current settings",
 		ru = "Export current settings",
 		["zh-cn"] = "Export current settings",
 		["zh-tw"] = "Export current settings",
 	},
-	preset_editor_delete = {
-		en = "Delete selected preset",
-		ru = "Delete selected preset",
-		["zh-cn"] = "Delete selected preset",
-		["zh-tw"] = "Delete selected preset",
+	profile_manager_delete = {
+		en = "Delete selected profile",
+		ru = "Delete selected profile",
+		["zh-cn"] = "Delete selected profile",
+		["zh-tw"] = "Delete selected profile",
 	},
-	preset_editor_assign = {
+	profile_manager_assign = {
 		en = "Assign to characters",
 		ru = "Assign to characters",
 		["zh-cn"] = "Assign to characters",
 		["zh-tw"] = "Assign to characters",
 	},
-	preset_editor_character_hint = {
+	profile_manager_character_hint = {
 		en = "++ AUTO-APPLY %s ON CHARACTER SELECT ++",
 		ru = "++ AUTO-APPLY %s ON CHARACTER SELECT ++",
 		["zh-cn"] = "++ AUTO-APPLY %s ON CHARACTER SELECT ++",
 		["zh-tw"] = "++ AUTO-APPLY %s ON CHARACTER SELECT ++",
 	},
-	preset_editor_characters_view = {
+	profile_manager_characters_view = {
 		en = "Characters",
 		ru = "Characters",
 		["zh-cn"] = "Characters",
 		["zh-tw"] = "Characters",
 	},
-	preset_editor_characters_view_tooltip = {
-		en = "View automatic preset assignments for every character.",
-		ru = "View automatic preset assignments for every character.",
-		["zh-cn"] = "View automatic preset assignments for every character.",
-		["zh-tw"] = "View automatic preset assignments for every character.",
+	profile_manager_characters_view_tooltip = {
+		en = "View automatic profile assignments for every character.",
+		ru = "View automatic profile assignments for every character.",
+		["zh-cn"] = "View automatic profile assignments for every character.",
+		["zh-tw"] = "View automatic profile assignments for every character.",
 	},
-	preset_editor_character_assignments_tooltip = {
+	profile_manager_character_assignments_tooltip = {
 		en = "%s",
 		ru = "%s",
 		["zh-cn"] = "%s",
 		["zh-tw"] = "%s",
 	},
-	preset_editor_assigned_presets_header = {
-		en = "++ ASSIGNED PRESETS ++",
-		ru = "++ ASSIGNED PRESETS ++",
-		["zh-cn"] = "++ ASSIGNED PRESETS ++",
-		["zh-tw"] = "++ ASSIGNED PRESETS ++",
+	profile_manager_assigned_profiles_header = {
+		en = "++ ASSIGNED PROFILES ++",
+		ru = "++ ASSIGNED PROFILES ++",
+		["zh-cn"] = "++ ASSIGNED PROFILES ++",
+		["zh-tw"] = "++ ASSIGNED PROFILES ++",
 	},
-	preset_editor_more_assigned_presets = {
+	profile_manager_more_assigned_profiles = {
 		en = "... + %s more",
 		ru = "... + %s more",
 		["zh-cn"] = "... + %s more",
 		["zh-tw"] = "... + %s more",
 	},
-	preset_editor_character_no_assignments = {
-		en = "++ NO PRESETS ASSIGNED ++",
-		ru = "++ NO PRESETS ASSIGNED ++",
-		["zh-cn"] = "++ NO PRESETS ASSIGNED ++",
-		["zh-tw"] = "++ NO PRESETS ASSIGNED ++",
+	profile_manager_character_no_assignments = {
+		en = "++ NO PROFILES ASSIGNED ++",
+		ru = "++ NO PROFILES ASSIGNED ++",
+		["zh-cn"] = "++ NO PROFILES ASSIGNED ++",
+		["zh-tw"] = "++ NO PROFILES ASSIGNED ++",
 	},
-	preset_editor_available_presets_header = {
-		en = "++ AVAILABLE PRESETS ++",
-		ru = "++ AVAILABLE PRESETS ++",
-		["zh-cn"] = "++ AVAILABLE PRESETS ++",
-		["zh-tw"] = "++ AVAILABLE PRESETS ++",
+	profile_manager_available_profiles_header = {
+		en = "++ AVAILABLE PROFILES ++",
+		ru = "++ AVAILABLE PROFILES ++",
+		["zh-cn"] = "++ AVAILABLE PROFILES ++",
+		["zh-tw"] = "++ AVAILABLE PROFILES ++",
 	},
-	preset_editor_preset_assignment_tooltip = {
+	profile_manager_profile_assignment_tooltip = {
 		en = "Toggle assignment of '%s' for: %s",
 		ru = "Toggle assignment of '%s' for: %s",
 		["zh-cn"] = "Toggle assignment of '%s' for: %s",
 		["zh-tw"] = "Toggle assignment of '%s' for: %s",
 	},
-	preset_editor_assigned_preset_tooltip = {
+	profile_manager_assigned_profile_tooltip = {
 		en = "Untick to remove '%s' from: %s",
 		ru = "Untick to remove '%s' from: %s",
 		["zh-cn"] = "Untick to remove '%s' from: %s",
 		["zh-tw"] = "Untick to remove '%s' from: %s",
 	},
-	preset_editor_unassigned_preset_tooltip = {
+	profile_manager_unassigned_profile_tooltip = {
 		en = "Tick to assign '%s' to: %s",
 		ru = "Tick to assign '%s' to: %s",
 		["zh-cn"] = "Tick to assign '%s' to: %s",
 		["zh-tw"] = "Tick to assign '%s' to: %s",
 	},
-	preset_editor_character_no_assignments_tooltip = {
-		en = "No automatic preset assignments for '%s'.",
-		ru = "No automatic preset assignments for '%s'.",
-		["zh-cn"] = "No automatic preset assignments for '%s'.",
-		["zh-tw"] = "No automatic preset assignments for '%s'.",
+	profile_manager_character_no_assignments_tooltip = {
+		en = "No automatic profile assignments for '%s'.",
+		ru = "No automatic profile assignments for '%s'.",
+		["zh-cn"] = "No automatic profile assignments for '%s'.",
+		["zh-tw"] = "No automatic profile assignments for '%s'.",
 	},
-	preset_editor_back = {
+	profile_manager_back = {
 		en = "Back",
 		ru = "Back",
 		["zh-cn"] = "Back",
 		["zh-tw"] = "Back",
 	},
-	preset_editor_close = {
+	profile_manager_close = {
 		en = "Close",
 		ru = "Close",
 		["zh-cn"] = "Close",
 		["zh-tw"] = "Close",
 	},
-	preset_editor_preset_tooltip = {
-		en = "Inspect preset '%s'",
-		ru = "Inspect preset '%s'",
-		["zh-cn"] = "Inspect preset '%s'",
-		["zh-tw"] = "Inspect preset '%s'",
+	profile_manager_profile_tooltip = {
+		en = "Inspect profile '%s'",
+		ru = "Inspect profile '%s'",
+		["zh-cn"] = "Inspect profile '%s'",
+		["zh-tw"] = "Inspect profile '%s'",
 	},
-	preset_editor_apply_tooltip = {
-		en = "Apply the selected preset.",
-		ru = "Apply the selected preset.",
-		["zh-cn"] = "Apply the selected preset.",
-		["zh-tw"] = "Apply the selected preset.",
+	profile_manager_apply_tooltip = {
+		en = "Apply the selected profile.",
+		ru = "Apply the selected profile.",
+		["zh-cn"] = "Apply the selected profile.",
+		["zh-tw"] = "Apply the selected profile.",
 	},
-	preset_editor_export_tooltip = {
-		en = "Copy the selected preset's string to the clipboard.",
-		ru = "Copy the selected preset's string to the clipboard.",
-		["zh-cn"] = "Copy the selected preset's string to the clipboard.",
-		["zh-tw"] = "Copy the selected preset's string to the clipboard.",
+	profile_manager_export_tooltip = {
+		en = "Copy the selected profile's string to the clipboard.",
+		ru = "Copy the selected profile's string to the clipboard.",
+		["zh-cn"] = "Copy the selected profile's string to the clipboard.",
+		["zh-tw"] = "Copy the selected profile's string to the clipboard.",
 	},
-	preset_editor_assign_tooltip = {
-		en = "Choose characters that should automatically use this preset.",
-		ru = "Choose characters that should automatically use this preset.",
-		["zh-cn"] = "Choose characters that should automatically use this preset.",
-		["zh-tw"] = "Choose characters that should automatically use this preset.",
+	profile_manager_assign_tooltip = {
+		en = "Choose characters that should automatically use this profile.",
+		ru = "Choose characters that should automatically use this profile.",
+		["zh-cn"] = "Choose characters that should automatically use this profile.",
+		["zh-tw"] = "Choose characters that should automatically use this profile.",
 	},
-	preset_editor_delete_tooltip = {
-		en = "Delete the selected preset permanently.",
-		ru = "Delete the selected preset permanently.",
-		["zh-cn"] = "Delete the selected preset permanently.",
-		["zh-tw"] = "Delete the selected preset permanently.",
+	profile_manager_delete_tooltip = {
+		en = "Delete the selected profile permanently.",
+		ru = "Delete the selected profile permanently.",
+		["zh-cn"] = "Delete the selected profile permanently.",
+		["zh-tw"] = "Delete the selected profile permanently.",
 	},
-	preset_editor_save_tooltip = {
-		en = "Save current settings as a new preset.",
-		ru = "Save current settings as a new preset.",
-		["zh-cn"] = "Save current settings as a new preset.",
-		["zh-tw"] = "Save current settings as a new preset.",
+	profile_manager_save_tooltip = {
+		en = "Save current settings as a new profile.",
+		ru = "Save current settings as a new profile.",
+		["zh-cn"] = "Save current settings as a new profile.",
+		["zh-tw"] = "Save current settings as a new profile.",
 	},
-	preset_editor_import_tooltip = {
-		en = "Paste a preset string to import it.",
-		ru = "Paste a preset string to import it.",
-		["zh-cn"] = "Paste a preset string to import it.",
-		["zh-tw"] = "Paste a preset string to import it.",
+	profile_manager_import_tooltip = {
+		en = "Paste a profile string to import it.",
+		ru = "Paste a profile string to import it.",
+		["zh-cn"] = "Paste a profile string to import it.",
+		["zh-tw"] = "Paste a profile string to import it.",
 	},
-	preset_editor_export_current_tooltip = {
+	profile_manager_export_current_tooltip = {
 		en = "Copy the current settings string to the clipboard.",
 		ru = "Copy the current settings string to the clipboard.",
 		["zh-cn"] = "Copy the current settings string to the clipboard.",
 		["zh-tw"] = "Copy the current settings string to the clipboard.",
 	},
-	preset_editor_close_tooltip = {
-		en = "Close the preset editor.",
-		ru = "Close the preset editor.",
-		["zh-cn"] = "Close the preset editor.",
-		["zh-tw"] = "Close the preset editor.",
+	profile_manager_close_tooltip = {
+		en = "Close the profile manager.",
+		ru = "Close the profile manager.",
+		["zh-cn"] = "Close the profile manager.",
+		["zh-tw"] = "Close the profile manager.",
 	},
-	preset_editor_back_tooltip = {
-		en = "Return to the preset actions.",
-		ru = "Return to the preset actions.",
-		["zh-cn"] = "Return to the preset actions.",
-		["zh-tw"] = "Return to the preset actions.",
+	profile_manager_back_tooltip = {
+		en = "Return to the profile actions.",
+		ru = "Return to the profile actions.",
+		["zh-cn"] = "Return to the profile actions.",
+		["zh-tw"] = "Return to the profile actions.",
 	},
-	preset_editor_select_scope_title = {
-		en = "Select Preset",
-		ru = "Select Preset",
-		["zh-cn"] = "Select Preset",
-		["zh-tw"] = "Select Preset",
+	profile_manager_select_scope_title = {
+		en = "Select Profile",
+		ru = "Select Profile",
+		["zh-cn"] = "Select Profile",
+		["zh-tw"] = "Select Profile",
 	},
-	preset_editor_select_scope_description = {
-		en = "Choose which mod's presets to edit.",
-		ru = "Choose which mod's presets to edit.",
-		["zh-cn"] = "Choose which mod's presets to edit.",
-		["zh-tw"] = "Choose which mod's presets to edit.",
+	profile_manager_select_scope_description = {
+		en = "Choose which mod's profiles to edit.",
+		ru = "Choose which mod's profiles to edit.",
+		["zh-cn"] = "Choose which mod's profiles to edit.",
+		["zh-tw"] = "Choose which mod's profiles to edit.",
 	},
-	preset_editor_scope_tooltip = {
+	profile_manager_scope_tooltip = {
 		en = "Click to choose a different mod, or select all mod options.",
 		ru = "Click to choose a different mod, or select all mod options.",
 		["zh-cn"] = "Click to choose a different mod, or select all mod options.",
 		["zh-tw"] = "Click to choose a different mod, or select all mod options.",
 	},
-	preset_editor_character_tooltip = {
-		en = "Toggle preset assignment for: %s",
-		ru = "Toggle preset assignment for: %s",
-		["zh-cn"] = "Toggle preset assignment for: %s",
-		["zh-tw"] = "Toggle preset assignment for: %s",
+	profile_manager_character_tooltip = {
+		en = "Toggle profile assignment for: %s",
+		ru = "Toggle profile assignment for: %s",
+		["zh-cn"] = "Toggle profile assignment for: %s",
+		["zh-tw"] = "Toggle profile assignment for: %s",
 	},
-	preset_editor_tab_presets = {
-		en = "PRESET EDITOR",
-		ru = "PRESET EDITOR",
-		["zh-cn"] = "PRESET EDITOR",
-		["zh-tw"] = "PRESET EDITOR",
+	profile_manager_tab_profiles = {
+		en = "PROFILE MANAGER",
+		ru = "PROFILE MANAGER",
+		["zh-cn"] = "PROFILE MANAGER",
+		["zh-tw"] = "PROFILE MANAGER",
 	},
-	preset_editor_tab_characters = {
+	profile_manager_tab_characters = {
 		en = "CHARACTERS",
 		ru = "CHARACTERS",
 		["zh-cn"] = "CHARACTERS",
 		["zh-tw"] = "CHARACTERS",
 	},
-	preset_editor_presets_tab_tooltip = {
-		en = "View and manage presets for the selected scope.",
-		ru = "View and manage presets for the selected scope.",
-		["zh-cn"] = "View and manage presets for the selected scope.",
-		["zh-tw"] = "View and manage presets for the selected scope.",
+	profile_manager_profiles_tab_tooltip = {
+		en = "View and manage profiles for the selected scope.",
+		ru = "View and manage profiles for the selected scope.",
+		["zh-cn"] = "View and manage profiles for the selected scope.",
+		["zh-tw"] = "View and manage profiles for the selected scope.",
 	},
-	preset_editor_auto_apply_start = {
-		en = "{#color(239, 193, 82)}++ APPLIED PRESET ++{#reset()}\n"
+	profile_manager_auto_apply_start = {
+		en = "{#color(239, 193, 82)}++ APPLIED PROFILE ++{#reset()}\n"
 			.. "{#color(169, 191, 153)}%s{#reset()}"
 			.. "\n{#color(169, 191, 153)}%s{#reset()}",
-		ru = "{#color(255, 226, 199)}AUTO-APPLY PRESETS{#reset()}\n{#color(185, 195, 210)}Character: %s{#reset()}\n{#color(255, 205, 110)}%s{#reset()}",
-		["zh-cn"] = "{#color(255, 226, 199)}AUTO-APPLY PRESETS{#reset()}\n{#color(185, 195, 210)}Character: %s{#reset()}\n{#color(255, 205, 110)}%s{#reset()}",
-		["zh-tw"] = "{#color(255, 226, 199)}AUTO-APPLY PRESETS{#reset()}\n{#color(185, 195, 210)}Character: %s{#reset()}\n{#color(255, 205, 110)}%s{#reset()}",
+		ru = "{#color(255, 226, 199)}AUTO-APPLY PROFILES{#reset()}\n{#color(185, 195, 210)}Character: %s{#reset()}\n{#color(255, 205, 110)}%s{#reset()}",
+		["zh-cn"] = "{#color(255, 226, 199)}AUTO-APPLY PROFILES{#reset()}\n{#color(185, 195, 210)}Character: %s{#reset()}\n{#color(255, 205, 110)}%s{#reset()}",
+		["zh-tw"] = "{#color(255, 226, 199)}AUTO-APPLY PROFILES{#reset()}\n{#color(185, 195, 210)}Character: %s{#reset()}\n{#color(255, 205, 110)}%s{#reset()}",
 	},
-	preset_editor_auto_apply_restore = {
+	profile_manager_auto_apply_restore = {
 		en = "Restoring previous settings",
 		ru = "Restoring previous settings",
 		["zh-cn"] = "Restoring previous settings",
 		["zh-tw"] = "Restoring previous settings",
 	},
-	preset_editor_copied_title = {
+	profile_manager_copied_title = {
 		en = "Copied to Clipboard",
 		ru = "Copied to Clipboard",
 		["zh-cn"] = "Copied to Clipboard",
 		["zh-tw"] = "Copied to Clipboard",
 	},
-	preset_editor_copied_description = {
+	profile_manager_copied_description = {
 		en = "The settings string has been copied to your clipboard.",
 		ru = "The settings string has been copied to your clipboard.",
 		["zh-cn"] = "The settings string has been copied to your clipboard.",
 		["zh-tw"] = "The settings string has been copied to your clipboard.",
 	},
-	preset_editor_copy_failed_title = {
+	profile_manager_copy_failed_title = {
 		en = "Clipboard Unavailable",
 		ru = "Clipboard Unavailable",
 		["zh-cn"] = "Clipboard Unavailable",
 		["zh-tw"] = "Clipboard Unavailable",
 	},
-	preset_editor_copy_failed_description = {
+	profile_manager_copy_failed_description = {
 		en = "The game could not access the clipboard.",
 		ru = "The game could not access the clipboard.",
 		["zh-cn"] = "The game could not access the clipboard.",
 		["zh-tw"] = "The game could not access the clipboard.",
 	},
-	preset_editor_applied = {
+	profile_manager_applied = {
 		en = "Applied '%s'.",
 		ru = "Applied '%s'.",
 		["zh-cn"] = "Applied '%s'.",
 		["zh-tw"] = "Applied '%s'.",
 	},
-	preset_editor_applied_global = {
-		en = "Applied global preset '%s'.",
-		ru = "Applied global preset '%s'.",
-		["zh-cn"] = "Applied global preset '%s'.",
-		["zh-tw"] = "Applied global preset '%s'.",
+	profile_manager_applied_global = {
+		en = "Applied global profile '%s'.",
+		ru = "Applied global profile '%s'.",
+		["zh-cn"] = "Applied global profile '%s'.",
+		["zh-tw"] = "Applied global profile '%s'.",
 	},
-	preset_editor_apply_any_confirm = {
+	profile_manager_apply_any_confirm = {
 		en = "Apply '%s' to %s? All current settings will be overwritten.",
 		ru = "Apply '%s' to %s? All current settings will be overwritten.",
 		["zh-cn"] = "Apply '%s' to %s? All current settings will be overwritten.",
 		["zh-tw"] = "Apply '%s' to %s? All current settings will be overwritten.",
 	},
-	preset_editor_apply_confirm = {
+	profile_manager_apply_confirm = {
 		en = "Apply '%s' to %s? All current settings for this mod will be overwritten.",
 		ru = "Apply '%s' to %s? All current settings for this mod will be overwritten.",
 		["zh-cn"] = "Apply '%s' to %s? All current settings for this mod will be overwritten.",
 		["zh-tw"] = "Apply '%s' to %s? All current settings for this mod will be overwritten.",
 	},
-	preset_editor_apply_global_confirm = {
+	profile_manager_apply_global_confirm = {
 		en = "Apply '%s' to %s? All current settings for every mod will be overwritten.",
 		ru = "Apply '%s' to %s? All current settings for every mod will be overwritten.",
 		["zh-cn"] = "Apply '%s' to %s? All current settings for every mod will be overwritten.",
 		["zh-tw"] = "Apply '%s' to %s? All current settings for every mod will be overwritten.",
 	},
-	preset_editor_apply_global_title = {
-		en = "Apply Global Preset",
-		ru = "Apply Global Preset",
-		["zh-cn"] = "Apply Global Preset",
-		["zh-tw"] = "Apply Global Preset",
+	profile_manager_apply_global_title = {
+		en = "Apply Global Profile",
+		ru = "Apply Global Profile",
+		["zh-cn"] = "Apply Global Profile",
+		["zh-tw"] = "Apply Global Profile",
 	},
-	preset_editor_apply_option = {
+	profile_manager_apply_option = {
 		en = "Apply '%s'",
 		ru = "Apply '%s'",
 		["zh-cn"] = "Apply '%s'",
 		["zh-tw"] = "Apply '%s'",
 	},
-	preset_editor_apply_title = {
-		en = "Apply Preset",
-		ru = "Apply Preset",
-		["zh-cn"] = "Apply Preset",
-		["zh-tw"] = "Apply Preset",
+	profile_manager_apply_title = {
+		en = "Apply Profile",
+		ru = "Apply Profile",
+		["zh-cn"] = "Apply Profile",
+		["zh-tw"] = "Apply Profile",
 	},
-	preset_editor_backup_prefix = {
+	profile_manager_backup_prefix = {
 		en = "BACKUP - PRE %s IMPORT - %s",
 		ru = "BACKUP - PRE %s IMPORT - %s",
 		["zh-cn"] = "BACKUP - PRE %s IMPORT - %s",
 		["zh-tw"] = "BACKUP - PRE %s IMPORT - %s",
 	},
-	preset_editor_backup_notice = {
+	profile_manager_backup_notice = {
 		en = "A backup will be made of your current settings.",
 		ru = "A backup will be made of your current settings.",
 		["zh-cn"] = "A backup will be made of your current settings.",
 		["zh-tw"] = "A backup will be made of your current settings.",
 	},
-	preset_editor_confirm_title = {
+	profile_manager_confirm_title = {
 		en = "Confirm",
 		ru = "Confirm",
 		["zh-cn"] = "Confirm",
 		["zh-tw"] = "Confirm",
 	},
-	preset_editor_copy_to_clipboard = {
+	profile_manager_copy_to_clipboard = {
 		en = "Copy to clipboard",
 		ru = "Copy to clipboard",
 		["zh-cn"] = "Copy to clipboard",
 		["zh-tw"] = "Copy to clipboard",
 	},
-	preset_editor_current_settings = {
+	profile_manager_current_settings = {
 		en = "Current Settings",
 		ru = "Current Settings",
 		["zh-cn"] = "Current Settings",
 		["zh-tw"] = "Current Settings",
 	},
-	preset_editor_delete_confirm = {
-		en = "Delete preset '%s'?",
-		ru = "Delete preset '%s'?",
-		["zh-cn"] = "Delete preset '%s'?",
-		["zh-tw"] = "Delete preset '%s'?",
+	profile_manager_delete_confirm = {
+		en = "Delete profile '%s'?",
+		ru = "Delete profile '%s'?",
+		["zh-cn"] = "Delete profile '%s'?",
+		["zh-tw"] = "Delete profile '%s'?",
 	},
-	preset_editor_delete_global_confirm = {
-		en = "Delete global preset '%s'?",
-		ru = "Delete global preset '%s'?",
-		["zh-cn"] = "Delete global preset '%s'?",
-		["zh-tw"] = "Delete global preset '%s'?",
+	profile_manager_delete_global_confirm = {
+		en = "Delete global profile '%s'?",
+		ru = "Delete global profile '%s'?",
+		["zh-cn"] = "Delete global profile '%s'?",
+		["zh-tw"] = "Delete global profile '%s'?",
 	},
-	preset_editor_delete_option = {
+	profile_manager_delete_option = {
 		en = "Delete '%s'",
 		ru = "Delete '%s'",
 		["zh-cn"] = "Delete '%s'",
 		["zh-tw"] = "Delete '%s'",
 	},
-	preset_editor_delete_title = {
-		en = "Delete Preset",
-		ru = "Delete Preset",
-		["zh-cn"] = "Delete Preset",
-		["zh-tw"] = "Delete Preset",
+	profile_manager_delete_title = {
+		en = "Delete Profile",
+		ru = "Delete Profile",
+		["zh-cn"] = "Delete Profile",
+		["zh-tw"] = "Delete Profile",
 	},
-	preset_editor_enter_name = {
-		en = "Enter a preset name.",
-		ru = "Enter a preset name.",
-		["zh-cn"] = "Enter a preset name.",
-		["zh-tw"] = "Enter a preset name.",
+	profile_manager_enter_name = {
+		en = "Enter a profile name.",
+		ru = "Enter a profile name.",
+		["zh-cn"] = "Enter a profile name.",
+		["zh-tw"] = "Enter a profile name.",
 	},
-	preset_editor_error_title = {
-		en = "Preset Error",
-		ru = "Preset Error",
-		["zh-cn"] = "Preset Error",
-		["zh-tw"] = "Preset Error",
+	profile_manager_error_title = {
+		en = "Profile Error",
+		ru = "Profile Error",
+		["zh-cn"] = "Profile Error",
+		["zh-tw"] = "Profile Error",
 	},
-	preset_editor_export_current_json_option = {
+	profile_manager_export_current_json_option = {
 		en = "Export current settings JSON",
 		ru = "Export current settings JSON",
 		["zh-cn"] = "Export current settings JSON",
 		["zh-tw"] = "Export current settings JSON",
 	},
-	preset_editor_export_global_json_title = {
-		en = "Export Global Preset JSON",
-		ru = "Export Global Preset JSON",
-		["zh-cn"] = "Export Global Preset JSON",
-		["zh-tw"] = "Export Global Preset JSON",
+	profile_manager_export_global_json_title = {
+		en = "Export Global Profile JSON",
+		ru = "Export Global Profile JSON",
+		["zh-cn"] = "Export Global Profile JSON",
+		["zh-tw"] = "Export Global Profile JSON",
 	},
-	preset_editor_export_json_title = {
-		en = "Export Preset JSON",
-		ru = "Export Preset JSON",
-		["zh-cn"] = "Export Preset JSON",
-		["zh-tw"] = "Export Preset JSON",
+	profile_manager_export_json_title = {
+		en = "Export Profile JSON",
+		ru = "Export Profile JSON",
+		["zh-cn"] = "Export Profile JSON",
+		["zh-tw"] = "Export Profile JSON",
 	},
-	preset_editor_export_nothing = {
+	profile_manager_export_nothing = {
 		en = "No settings could be exported.",
 		ru = "No settings could be exported.",
 		["zh-cn"] = "No settings could be exported.",
 		["zh-tw"] = "No settings could be exported.",
 	},
-	preset_editor_export_option = {
+	profile_manager_export_option = {
 		en = "Export '%s' JSON",
 		ru = "Export '%s' JSON",
 		["zh-cn"] = "Export '%s' JSON",
 		["zh-tw"] = "Export '%s' JSON",
 	},
-	preset_editor_global_json_title = {
-		en = "Global Preset JSON",
-		ru = "Global Preset JSON",
-		["zh-cn"] = "Global Preset JSON",
-		["zh-tw"] = "Global Preset JSON",
+	profile_manager_global_json_title = {
+		en = "Global Profile JSON",
+		ru = "Global Profile JSON",
+		["zh-cn"] = "Global Profile JSON",
+		["zh-tw"] = "Global Profile JSON",
 	},
-	preset_editor_global_name_title = {
-		en = "Global preset name",
-		ru = "Global preset name",
-		["zh-cn"] = "Global preset name",
-		["zh-tw"] = "Global preset name",
+	profile_manager_global_name_title = {
+		en = "Global profile name",
+		ru = "Global profile name",
+		["zh-cn"] = "Global profile name",
+		["zh-tw"] = "Global profile name",
 	},
-	preset_editor_global_not_found = {
-		en = "Global preset '%s' could not be found.",
-		ru = "Global preset '%s' could not be found.",
-		["zh-cn"] = "Global preset '%s' could not be found.",
-		["zh-tw"] = "Global preset '%s' could not be found.",
+	profile_manager_global_not_found = {
+		en = "Global profile '%s' could not be found.",
+		ru = "Global profile '%s' could not be found.",
+		["zh-cn"] = "Global profile '%s' could not be found.",
+		["zh-tw"] = "Global profile '%s' could not be found.",
 	},
-	preset_editor_import_button = {
+	profile_manager_import_button = {
 		en = "Import",
 		ru = "Import",
 		["zh-cn"] = "Import",
 		["zh-tw"] = "Import",
 	},
-	preset_editor_import_confirm = {
+	profile_manager_import_confirm = {
 		en = "Import '%s' into %s? All current settings for this mod will be overwritten. A backup will be made of your current settings.",
 		ru = "Import '%s' into %s? All current settings for this mod will be overwritten. A backup will be made of your current settings.",
 		["zh-cn"] = "Import '%s' into %s? All current settings for this mod will be overwritten. A backup will be made of your current settings.",
 		["zh-tw"] = "Import '%s' into %s? All current settings for this mod will be overwritten. A backup will be made of your current settings.",
 	},
-	preset_editor_import_failed_title = {
+	profile_manager_import_failed_title = {
 		en = "Import Failed",
 		ru = "Import Failed",
 		["zh-cn"] = "Import Failed",
 		["zh-tw"] = "Import Failed",
 	},
-	preset_editor_import_global_confirm = {
+	profile_manager_import_global_confirm = {
 		en = "Import '%s' for %s? All current settings for every mod will be overwritten. A backup will be made of your current settings.",
 		ru = "Import '%s' for %s? All current settings for every mod will be overwritten. A backup will be made of your current settings.",
 		["zh-cn"] = "Import '%s' for %s? All current settings for every mod will be overwritten. A backup will be made of your current settings.",
 		["zh-tw"] = "Import '%s' for %s? All current settings for every mod will be overwritten. A backup will be made of your current settings.",
 	},
-	preset_editor_import_global_json_description = {
-		en = "Paste a global preset JSON string, then press Import.",
-		ru = "Paste a global preset JSON string, then press Import.",
-		["zh-cn"] = "Paste a global preset JSON string, then press Import.",
-		["zh-tw"] = "Paste a global preset JSON string, then press Import.",
+	profile_manager_import_global_json_description = {
+		en = "Paste a global profile JSON string, then press Import.",
+		ru = "Paste a global profile JSON string, then press Import.",
+		["zh-cn"] = "Paste a global profile JSON string, then press Import.",
+		["zh-tw"] = "Paste a global profile JSON string, then press Import.",
 	},
-	preset_editor_import_global_json_option = {
-		en = "Import global preset JSON",
-		ru = "Import global preset JSON",
-		["zh-cn"] = "Import global preset JSON",
-		["zh-tw"] = "Import global preset JSON",
+	profile_manager_import_global_json_option = {
+		en = "Import global profile JSON",
+		ru = "Import global profile JSON",
+		["zh-cn"] = "Import global profile JSON",
+		["zh-tw"] = "Import global profile JSON",
 	},
-	preset_editor_import_global_json_title = {
-		en = "Import Global Preset JSON",
-		ru = "Import Global Preset JSON",
-		["zh-cn"] = "Import Global Preset JSON",
-		["zh-tw"] = "Import Global Preset JSON",
+	profile_manager_import_global_json_title = {
+		en = "Import Global Profile JSON",
+		ru = "Import Global Profile JSON",
+		["zh-cn"] = "Import Global Profile JSON",
+		["zh-tw"] = "Import Global Profile JSON",
 	},
-	preset_editor_import_global_title = {
-		en = "Import Global Preset",
-		ru = "Import Global Preset",
-		["zh-cn"] = "Import Global Preset",
-		["zh-tw"] = "Import Global Preset",
+	profile_manager_import_global_title = {
+		en = "Import Global Profile",
+		ru = "Import Global Profile",
+		["zh-cn"] = "Import Global Profile",
+		["zh-tw"] = "Import Global Profile",
 	},
-	preset_editor_import_json_description = {
-		en = "Paste a preset JSON string, then press Import.",
-		ru = "Paste a preset JSON string, then press Import.",
-		["zh-cn"] = "Paste a preset JSON string, then press Import.",
-		["zh-tw"] = "Paste a preset JSON string, then press Import.",
+	profile_manager_import_json_description = {
+		en = "Paste a profile JSON string, then press Import.",
+		ru = "Paste a profile JSON string, then press Import.",
+		["zh-cn"] = "Paste a profile JSON string, then press Import.",
+		["zh-tw"] = "Paste a profile JSON string, then press Import.",
 	},
-	preset_editor_import_json_option = {
-		en = "Import preset JSON",
-		ru = "Import preset JSON",
-		["zh-cn"] = "Import preset JSON",
-		["zh-tw"] = "Import preset JSON",
+	profile_manager_import_json_option = {
+		en = "Import profile JSON",
+		ru = "Import profile JSON",
+		["zh-cn"] = "Import profile JSON",
+		["zh-tw"] = "Import profile JSON",
 	},
-	preset_editor_import_json_title = {
-		en = "Import Preset JSON",
-		ru = "Import Preset JSON",
-		["zh-cn"] = "Import Preset JSON",
-		["zh-tw"] = "Import Preset JSON",
+	profile_manager_import_json_title = {
+		en = "Import Profile JSON",
+		ru = "Import Profile JSON",
+		["zh-cn"] = "Import Profile JSON",
+		["zh-tw"] = "Import Profile JSON",
 	},
-	preset_editor_import_title = {
-		en = "Import Preset",
-		ru = "Import Preset",
-		["zh-cn"] = "Import Preset",
-		["zh-tw"] = "Import Preset",
+	profile_manager_import_title = {
+		en = "Import Profile",
+		ru = "Import Profile",
+		["zh-cn"] = "Import Profile",
+		["zh-tw"] = "Import Profile",
 	},
-	preset_editor_imported_global_name = {
-		en = "Imported Global Preset",
-		ru = "Imported Global Preset",
-		["zh-cn"] = "Imported Global Preset",
-		["zh-tw"] = "Imported Global Preset",
+	profile_manager_imported_global_name = {
+		en = "Imported Global Profile",
+		ru = "Imported Global Profile",
+		["zh-cn"] = "Imported Global Profile",
+		["zh-tw"] = "Imported Global Profile",
 	},
-	preset_editor_imported_name = {
-		en = "Imported Preset",
-		ru = "Imported Preset",
-		["zh-cn"] = "Imported Preset",
-		["zh-tw"] = "Imported Preset",
+	profile_manager_imported_name = {
+		en = "Imported Profile",
+		ru = "Imported Profile",
+		["zh-cn"] = "Imported Profile",
+		["zh-tw"] = "Imported Profile",
 	},
-	preset_editor_invalid_global_string = {
-		en = "This is not an Alfs DMF Extensions global preset string.",
-		ru = "This is not an Alfs DMF Extensions global preset string.",
-		["zh-cn"] = "This is not an Alfs DMF Extensions global preset string.",
-		["zh-tw"] = "This is not an Alfs DMF Extensions global preset string.",
+	profile_manager_invalid_global_string = {
+		en = "This is not an Alfs DMF Extensions global profile string.",
+		ru = "This is not an Alfs DMF Extensions global profile string.",
+		["zh-cn"] = "This is not an Alfs DMF Extensions global profile string.",
+		["zh-tw"] = "This is not an Alfs DMF Extensions global profile string.",
 	},
-	preset_editor_invalid_json = {
-		en = "[Preset Editor] Invalid preset JSON",
-		ru = "[Preset Editor] Invalid preset JSON",
-		["zh-cn"] = "[Preset Editor] Invalid preset JSON",
-		["zh-tw"] = "[Preset Editor] Invalid preset JSON",
+	profile_manager_invalid_json = {
+		en = "[Profile Manager] Invalid profile JSON",
+		ru = "[Profile Manager] Invalid profile JSON",
+		["zh-cn"] = "[Profile Manager] Invalid profile JSON",
+		["zh-tw"] = "[Profile Manager] Invalid profile JSON",
 	},
-	preset_editor_invalid_preset_string = {
-		en = "This is not an Alfs DMF Extensions preset string.",
-		ru = "This is not an Alfs DMF Extensions preset string.",
-		["zh-cn"] = "This is not an Alfs DMF Extensions preset string.",
-		["zh-tw"] = "This is not an Alfs DMF Extensions preset string.",
+	profile_manager_invalid_profile_string = {
+		en = "This is not an Alfs DMF Extensions profile string.",
+		ru = "This is not an Alfs DMF Extensions profile string.",
+		["zh-cn"] = "This is not an Alfs DMF Extensions profile string.",
+		["zh-tw"] = "This is not an Alfs DMF Extensions profile string.",
 	},
-	preset_editor_json_unreadable = {
+	profile_manager_json_unreadable = {
 		en = "The JSON string could not be read.",
 		ru = "The JSON string could not be read.",
 		["zh-cn"] = "The JSON string could not be read.",
 		["zh-tw"] = "The JSON string could not be read.",
 	},
-	preset_editor_level_prefix = {
+	profile_manager_level_prefix = {
 		en = "Lv ",
 		ru = "Lv ",
 		["zh-cn"] = "Lv ",
 		["zh-tw"] = "Lv ",
 	},
-	preset_editor_no_mod_settings = {
-		en = "The preset does not contain any mod settings.",
-		ru = "The preset does not contain any mod settings.",
-		["zh-cn"] = "The preset does not contain any mod settings.",
-		["zh-tw"] = "The preset does not contain any mod settings.",
+	profile_manager_no_mod_settings = {
+		en = "The profile does not contain any mod settings.",
+		ru = "The profile does not contain any mod settings.",
+		["zh-cn"] = "The profile does not contain any mod settings.",
+		["zh-tw"] = "The profile does not contain any mod settings.",
 	},
-	preset_editor_no_preset_settings = {
-		en = "The preset does not contain any settings.",
-		ru = "The preset does not contain any settings.",
-		["zh-cn"] = "The preset does not contain any settings.",
-		["zh-tw"] = "The preset does not contain any settings.",
+	profile_manager_no_profile_settings = {
+		en = "The profile does not contain any settings.",
+		ru = "The profile does not contain any settings.",
+		["zh-cn"] = "The profile does not contain any settings.",
+		["zh-tw"] = "The profile does not contain any settings.",
 	},
-	preset_editor_no_save_settings = {
-		en = "This mod has no settings that can be saved as a preset.",
-		ru = "This mod has no settings that can be saved as a preset.",
-		["zh-cn"] = "This mod has no settings that can be saved as a preset.",
-		["zh-tw"] = "This mod has no settings that can be saved as a preset.",
+	profile_manager_no_save_settings = {
+		en = "This mod has no settings that can be saved as a profile.",
+		ru = "This mod has no settings that can be saved as a profile.",
+		["zh-cn"] = "This mod has no settings that can be saved as a profile.",
+		["zh-tw"] = "This mod has no settings that can be saved as a profile.",
 	},
-	preset_editor_no_settings_to_save = {
+	profile_manager_no_settings_to_save = {
 		en = "No mod settings could be saved.",
 		ru = "No mod settings could be saved.",
 		["zh-cn"] = "No mod settings could be saved.",
 		["zh-tw"] = "No mod settings could be saved.",
 	},
-	preset_editor_not_found = {
-		en = "Preset '%s' could not be found.",
-		ru = "Preset '%s' could not be found.",
-		["zh-cn"] = "Preset '%s' could not be found.",
-		["zh-tw"] = "Preset '%s' could not be found.",
+	profile_manager_not_found = {
+		en = "Profile '%s' could not be found.",
+		ru = "Profile '%s' could not be found.",
+		["zh-cn"] = "Profile '%s' could not be found.",
+		["zh-tw"] = "Profile '%s' could not be found.",
 	},
-	preset_editor_overwrite = {
-		en = "Overwrite the existing preset '%s'?",
-		ru = "Overwrite the existing preset '%s'?",
-		["zh-cn"] = "Overwrite the existing preset '%s'?",
-		["zh-tw"] = "Overwrite the existing preset '%s'?",
+	profile_manager_overwrite = {
+		en = "Overwrite the existing profile '%s'?",
+		ru = "Overwrite the existing profile '%s'?",
+		["zh-cn"] = "Overwrite the existing profile '%s'?",
+		["zh-tw"] = "Overwrite the existing profile '%s'?",
 	},
-	preset_editor_overwrite_global = {
-		en = "Overwrite the existing global preset '%s'?",
-		ru = "Overwrite the existing global preset '%s'?",
-		["zh-cn"] = "Overwrite the existing global preset '%s'?",
-		["zh-tw"] = "Overwrite the existing global preset '%s'?",
+	profile_manager_overwrite_global = {
+		en = "Overwrite the existing global profile '%s'?",
+		ru = "Overwrite the existing global profile '%s'?",
+		["zh-cn"] = "Overwrite the existing global profile '%s'?",
+		["zh-tw"] = "Overwrite the existing global profile '%s'?",
 	},
-	preset_editor_overwrite_title = {
-		en = "Overwrite Preset",
-		ru = "Overwrite Preset",
-		["zh-cn"] = "Overwrite Preset",
-		["zh-tw"] = "Overwrite Preset",
+	profile_manager_overwrite_title = {
+		en = "Overwrite Profile",
+		ru = "Overwrite Profile",
+		["zh-cn"] = "Overwrite Profile",
+		["zh-tw"] = "Overwrite Profile",
 	},
-	preset_editor_preset_json_title = {
-		en = "Preset JSON",
-		ru = "Preset JSON",
-		["zh-cn"] = "Preset JSON",
-		["zh-tw"] = "Preset JSON",
+	profile_manager_profile_json_title = {
+		en = "Profile JSON",
+		ru = "Profile JSON",
+		["zh-cn"] = "Profile JSON",
+		["zh-tw"] = "Profile JSON",
 	},
-	preset_editor_preset_name_title = {
-		en = "Preset name",
-		ru = "Preset name",
-		["zh-cn"] = "Preset name",
-		["zh-tw"] = "Preset name",
+	profile_manager_profile_name_title = {
+		en = "Profile name",
+		ru = "Profile name",
+		["zh-cn"] = "Profile name",
+		["zh-tw"] = "Profile name",
 	},
-	preset_editor_save_button = {
+	profile_manager_save_button = {
 		en = "Save",
 		ru = "Save",
 		["zh-cn"] = "Save",
 		["zh-tw"] = "Save",
 	},
-	preset_editor_save_current_global_option = {
-		en = "Save current settings as global preset",
-		ru = "Save current settings as global preset",
-		["zh-cn"] = "Save current settings as global preset",
-		["zh-tw"] = "Save current settings as global preset",
+	profile_manager_save_current_global_option = {
+		en = "Save current settings as global profile",
+		ru = "Save current settings as global profile",
+		["zh-cn"] = "Save current settings as global profile",
+		["zh-tw"] = "Save current settings as global profile",
 	},
-	preset_editor_save_current_option = {
-		en = "Save current settings as preset",
-		ru = "Save current settings as preset",
-		["zh-cn"] = "Save current settings as preset",
-		["zh-tw"] = "Save current settings as preset",
+	profile_manager_save_current_option = {
+		en = "Save current settings as profile",
+		ru = "Save current settings as profile",
+		["zh-cn"] = "Save current settings as profile",
+		["zh-tw"] = "Save current settings as profile",
 	},
-	preset_editor_save_description = {
-		en = "Enter a name for the new preset.",
-		ru = "Enter a name for the new preset.",
-		["zh-cn"] = "Enter a name for the new preset.",
-		["zh-tw"] = "Enter a name for the new preset.",
+	profile_manager_save_description = {
+		en = "Enter a name for the new profile.",
+		ru = "Enter a name for the new profile.",
+		["zh-cn"] = "Enter a name for the new profile.",
+		["zh-tw"] = "Enter a name for the new profile.",
 	},
-	preset_editor_save_failed_title = {
+	profile_manager_save_failed_title = {
 		en = "Save Failed",
 		ru = "Save Failed",
 		["zh-cn"] = "Save Failed",
 		["zh-tw"] = "Save Failed",
 	},
-	preset_editor_save_global_description = {
-		en = "Enter a name for the new %s preset.",
-		ru = "Enter a name for the new %s preset.",
-		["zh-cn"] = "Enter a name for the new %s preset.",
-		["zh-tw"] = "Enter a name for the new %s preset.",
+	profile_manager_save_global_description = {
+		en = "Enter a name for the new %s profile.",
+		ru = "Enter a name for the new %s profile.",
+		["zh-cn"] = "Enter a name for the new %s profile.",
+		["zh-tw"] = "Enter a name for the new %s profile.",
 	},
-	preset_editor_save_global_title = {
-		en = "Save Global Preset",
-		ru = "Save Global Preset",
-		["zh-cn"] = "Save Global Preset",
-		["zh-tw"] = "Save Global Preset",
+	profile_manager_save_global_title = {
+		en = "Save Global Profile",
+		ru = "Save Global Profile",
+		["zh-cn"] = "Save Global Profile",
+		["zh-tw"] = "Save Global Profile",
 	},
-	preset_editor_save_title = {
-		en = "Save Preset",
-		ru = "Save Preset",
-		["zh-cn"] = "Save Preset",
-		["zh-tw"] = "Save Preset",
+	profile_manager_save_title = {
+		en = "Save Profile",
+		ru = "Save Profile",
+		["zh-cn"] = "Save Profile",
+		["zh-tw"] = "Save Profile",
 	},
-	preset_editor_saved = {
+	profile_manager_saved = {
 		en = "Saved '%s'.",
 		ru = "Saved '%s'.",
 		["zh-cn"] = "Saved '%s'.",
 		["zh-tw"] = "Saved '%s'.",
 	},
-	preset_editor_saved_global = {
-		en = "Saved global preset '%s'.",
-		ru = "Saved global preset '%s'.",
-		["zh-cn"] = "Saved global preset '%s'.",
-		["zh-tw"] = "Saved global preset '%s'.",
+	profile_manager_saved_global = {
+		en = "Saved global profile '%s'.",
+		ru = "Saved global profile '%s'.",
+		["zh-cn"] = "Saved global profile '%s'.",
+		["zh-tw"] = "Saved global profile '%s'.",
 	},
-	preset_editor_saved_title = {
-		en = "Preset Saved",
-		ru = "Preset Saved",
-		["zh-cn"] = "Preset Saved",
-		["zh-tw"] = "Preset Saved",
+	profile_manager_saved_title = {
+		en = "Profile Saved",
+		ru = "Profile Saved",
+		["zh-cn"] = "Profile Saved",
+		["zh-tw"] = "Profile Saved",
 	},
-	preset_editor_share_description = {
+	profile_manager_share_description = {
 		en = "Share this string with another player for %s.",
 		ru = "Share this string with another player for %s.",
 		["zh-cn"] = "Share this string with another player for %s.",
 		["zh-tw"] = "Share this string with another player for %s.",
 	},
-	preset_editor_target_mod_missing = {
+	profile_manager_target_mod_missing = {
 		en = "The target mod could not be found.",
 		ru = "The target mod could not be found.",
 		["zh-cn"] = "The target mod could not be found.",
 		["zh-tw"] = "The target mod could not be found.",
 	},
-	preset_editor_wrong_mod = {
-		en = "That preset is for '%s', not '%s'.",
-		ru = "That preset is for '%s', not '%s'.",
-		["zh-cn"] = "That preset is for '%s', not '%s'.",
-		["zh-tw"] = "That preset is for '%s', not '%s'.",
+	profile_manager_wrong_mod = {
+		en = "That profile is for '%s', not '%s'.",
+		ru = "That profile is for '%s', not '%s'.",
+		["zh-cn"] = "That profile is for '%s', not '%s'.",
+		["zh-tw"] = "That profile is for '%s', not '%s'.",
 	},
-	preset_editor_export_failed_title = {
+	profile_manager_export_failed_title = {
 		en = "Export Failed",
 		ru = "Export Failed",
 		["zh-cn"] = "Export Failed",
 		["zh-tw"] = "Export Failed",
 	},
-	preset_editor_no_export_mods = {
+	profile_manager_no_export_mods = {
 		en = "No mod settings could be exported.",
 		ru = "No mod settings could be exported.",
 		["zh-cn"] = "No mod settings could be exported.",
 		["zh-tw"] = "No mod settings could be exported.",
 	},
-	preset_editor_applied_title = {
-		en = "Preset Applied",
-		ru = "Preset Applied",
-		["zh-cn"] = "Preset Applied",
-		["zh-tw"] = "Preset Applied",
+	profile_manager_applied_title = {
+		en = "Profile Applied",
+		ru = "Profile Applied",
+		["zh-cn"] = "Profile Applied",
+		["zh-tw"] = "Profile Applied",
 	},
-	preset_editor_global_unreadable = {
-		en = "The global preset could not be read.",
-		ru = "The global preset could not be read.",
-		["zh-cn"] = "The global preset could not be read.",
-		["zh-tw"] = "The global preset could not be read.",
+	profile_manager_global_unreadable = {
+		en = "The global profile could not be read.",
+		ru = "The global profile could not be read.",
+		["zh-cn"] = "The global profile could not be read.",
+		["zh-tw"] = "The global profile could not be read.",
 	},
 	settings_profile_title = {
 		en = "Settings Profile Available",
@@ -1174,7 +1174,7 @@ mod.localisation = {
 		["zh-tw"] = "設定設定檔「%s」已從版本 %s 更新到版本 %s。是否重新套用其全域設定？",
 	},
 	settings_profile_accept = {
-		en = "Accept",
+		en = "Apply Settings Now",
 		ru = "Принять",
 		["zh-cn"] = "接受",
 		["zh-tw"] = "接受",

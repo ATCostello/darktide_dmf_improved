@@ -1,11 +1,11 @@
 local mod = get_mod("Alfs_DMF_Extensions")
 
-local Utils = mod._preset_utils
-local Core = mod._preset_core
-local Constants = mod._preset_constants
+local Utils = mod._profile_utils
+local Core = mod._profile_core
+local Constants = mod._profile_constants
 
-local Popups = mod._preset_popups or {}
-mod._preset_popups = Popups
+local Popups = mod._profile_popups or {}
+mod._profile_popups = Popups
 
 local active_popups = {}
 Popups.active_popups = active_popups
@@ -78,7 +78,7 @@ Popups.dismiss_all = function()
 end
 
 Popups.install_state_change_hook = function()
-	if mod._preset_popup_state_hook_target or type(mod.hook_safe) ~= "function" then
+	if mod._profile_popup_state_hook_target or type(mod.hook_safe) ~= "function" then
 		return
 	end
 
@@ -94,10 +94,10 @@ Popups.install_state_change_hook = function()
 		return
 	end
 
-	mod._preset_popup_state_hook_target = ui_manager
+	mod._profile_popup_state_hook_target = ui_manager
 
 	mod:hook_safe(ui_manager, "cb_on_game_state_change", function()
-		local popups = mod._preset_popups
+		local popups = mod._profile_popups
 
 		if popups and type(popups.dismiss_all) == "function" then
 			popups.dismiss_all()
@@ -106,13 +106,13 @@ Popups.install_state_change_hook = function()
 end
 
 Popups.install_state_change_hook()
-mod._install_preset_popup_hooks = Popups.install_state_change_hook
+mod._install_profile_popup_hooks = Popups.install_state_change_hook
 
-mod._dismiss_preset_popup = function(id, view)
+mod._dismiss_profile_popup = function(id, view)
 	Popups.dismiss(id, view)
 end
 
-mod._dismiss_preset_popup_for_view = function(view)
+mod._dismiss_profile_popup_for_view = function(view)
 	Popups.dismiss_for_view(view)
 end
 
@@ -163,7 +163,7 @@ end
 
 Popups.show_message = function(view, title, text)
 	Popups.show_popup(view, {
-		title_text_unlocalized = tostring(title or mod:localize("preset_editor_title")),
+		title_text_unlocalized = tostring(title or mod:localize("profile_manager_title")),
 		description_text_unlocalized = tostring(text or ""),
 		type = "default",
 		options = {
@@ -176,7 +176,7 @@ Popups.show_message = function(view, title, text)
 	})
 end
 
-mod._show_preset_message = function(view, title, text)
+mod._show_profile_message = function(view, title, text)
 	Popups.show_message(view, title, text)
 end
 
@@ -186,8 +186,8 @@ Popups.copy_json_to_clipboard = function(view, json)
 	if not clipboard or type(clipboard.put) ~= "function" then
 		Popups.show_message(
 			view,
-			mod:localize("preset_editor_copy_failed_title"),
-			mod:localize("preset_editor_copy_failed_description")
+			mod:localize("profile_manager_copy_failed_title"),
+			mod:localize("profile_manager_copy_failed_description")
 		)
 		return false
 	end
@@ -195,8 +195,8 @@ Popups.copy_json_to_clipboard = function(view, json)
 	clipboard.put(json)
 	Popups.show_message(
 		view,
-		mod:localize("preset_editor_copied_title"),
-		mod:localize("preset_editor_copied_description")
+		mod:localize("profile_manager_copied_title"),
+		mod:localize("profile_manager_copied_description")
 	)
 
 	return true
@@ -208,7 +208,7 @@ Popups.show_confirmation = function(view, title, description, on_confirm)
 	end
 
 	Popups.show_popup(view, {
-		title_text_unlocalized = tostring(title or mod:localize("preset_editor_confirm_title")),
+		title_text_unlocalized = tostring(title or mod:localize("profile_manager_confirm_title")),
 		description_text_unlocalized = tostring(description or ""),
 		type = "default",
 		options = {
@@ -229,12 +229,12 @@ Popups.show_confirmation = function(view, title, description, on_confirm)
 	})
 end
 
-Popups.refresh_preset_panel = function(view)
+Popups.refresh_profile_panel = function(view)
 	local ui = Managers and Managers.ui
 	local instance = nil
 
 	if ui and type(ui.view_instance) == "function" then
-		instance = ui:view_instance(Constants.PRESET_PANEL_VIEW)
+		instance = ui:view_instance(Constants.PROFILE_PANEL_VIEW)
 	end
 
 	if instance and type(instance._rebuild) == "function" then
@@ -244,22 +244,22 @@ Popups.refresh_preset_panel = function(view)
 	end
 end
 
-Popups.refresh_preset_panel_selection = function(view)
+Popups.refresh_profile_panel_selection = function(view)
 	local ui = Managers and Managers.ui
 	local instance = nil
 
 	if ui and type(ui.view_instance) == "function" then
-		instance = ui:view_instance(Constants.PRESET_PANEL_VIEW)
+		instance = ui:view_instance(Constants.PROFILE_PANEL_VIEW)
 	end
 
-	instance = instance or (view and type(view._update_preset_selection) == "function" and view or nil)
+	instance = instance or (view and type(view._update_profile_selection) == "function" and view or nil)
 
 	if not instance then
 		return
 	end
 
-	if type(instance._update_preset_selection) == "function" then
-		instance:_update_preset_selection()
+	if type(instance._update_profile_selection) == "function" then
+		instance:_update_profile_selection()
 	end
 
 	if type(instance._update_selected_text) == "function" then
@@ -267,8 +267,8 @@ Popups.refresh_preset_panel_selection = function(view)
 	end
 end
 
-mod._preset_panel_refresh = function(view)
-	Popups.refresh_preset_panel(view)
+mod._profile_panel_refresh = function(view)
+	Popups.refresh_profile_panel(view)
 end
 
 local function export_options(view, json)
@@ -277,7 +277,7 @@ local function export_options(view, json)
 
 	if clipboard and type(clipboard.put) == "function" then
 		options[#options + 1] = {
-			text = mod:localize("preset_editor_copy_to_clipboard"),
+			text = mod:localize("profile_manager_copy_to_clipboard"),
 			no_localization = true,
 			close_on_pressed = true,
 			callback = function()
@@ -305,10 +305,10 @@ end
 Popups.show_export = function(view, name, settings, target_mod_name)
 	local json = Utils.encode_json(Core.build_payload(name, settings, target_mod_name))
 	local options = export_options(view, json)
-	local description = mod:localize("preset_editor_share_description", Utils.get_display_mod_name(target_mod_name))
+	local description = mod:localize("profile_manager_share_description", Utils.get_display_mod_name(target_mod_name))
 
 	Popups.show_popup(view, {
-		title_text_unlocalized = mod:localize("preset_editor_export_json_title"),
+		title_text_unlocalized = mod:localize("profile_manager_export_json_title"),
 		description_text_unlocalized = description,
 		type = "default",
 		options = options,
@@ -318,10 +318,10 @@ end
 Popups.show_global_export = function(view, name, mods)
 	local json = Utils.encode_json(Core.build_global_payload(name, mods))
 	local options = export_options(view, json)
-	local description = mod:localize("preset_editor_share_description", mod:localize("preset_editor_all_mods"))
+	local description = mod:localize("profile_manager_share_description", mod:localize("profile_manager_all_mods"))
 
 	Popups.show_popup(view, {
-		title_text_unlocalized = mod:localize("preset_editor_export_global_json_title"),
+		title_text_unlocalized = mod:localize("profile_manager_export_global_json_title"),
 		description_text_unlocalized = description,
 		type = "default",
 		options = options,
@@ -339,7 +339,7 @@ end
 Popups.copy_per_mod_current_json = function(view, settings, target_mod_name)
 	return Popups.copy_json_to_clipboard(
 		view,
-		Utils.encode_json(Core.build_payload(mod:localize("preset_editor_current_settings"), settings, target_mod_name))
+		Utils.encode_json(Core.build_payload(mod:localize("profile_manager_current_settings"), settings, target_mod_name))
 	)
 end
 
@@ -347,8 +347,8 @@ Popups.copy_global_current_json = function(view, mods)
 	return Popups.copy_json_to_clipboard(
 		view,
 		Utils.encode_json({
-			format = Constants.GLOBAL_PRESET_FORMAT,
-			name = mod:localize("preset_editor_current_settings"),
+			format = Constants.GLOBAL_PROFILE_FORMAT,
+			name = mod:localize("profile_manager_current_settings"),
 			mods = mods,
 		})
 	)
@@ -360,8 +360,8 @@ Popups.show_import = function(view, category, target_mod_name)
 	if not target_mod_name then
 		Popups.show_message(
 			view,
-			mod:localize("preset_editor_import_failed_title"),
-			mod:localize("preset_editor_target_mod_missing")
+			mod:localize("profile_manager_import_failed_title"),
+			mod:localize("profile_manager_target_mod_missing")
 		)
 		return
 	end
@@ -369,10 +369,10 @@ Popups.show_import = function(view, category, target_mod_name)
 	local options = {
 		{
 			template_type = "terminal_input_field",
-			keyboard_title = mod:localize("preset_editor_preset_json_title"),
+			keyboard_title = mod:localize("profile_manager_profile_json_title"),
 		},
 		{
-			text = mod:localize("preset_editor_import_button"),
+			text = mod:localize("profile_manager_import_button"),
 			no_localization = true,
 			close_on_pressed = true,
 			callback = function(json_text)
@@ -381,17 +381,17 @@ Popups.show_import = function(view, category, target_mod_name)
 				if not ok or type(decoded) ~= "table" then
 					Popups.show_message(
 						view,
-						mod:localize("preset_editor_import_failed_title"),
-						mod:localize("preset_editor_json_unreadable")
+						mod:localize("profile_manager_import_failed_title"),
+						mod:localize("profile_manager_json_unreadable")
 					)
 					return
 				end
 
-				if decoded.format ~= Constants.PRESET_FORMAT then
+				if decoded.format ~= Constants.PROFILE_FORMAT and decoded.format ~= Constants.LEGACY_PROFILE_FORMAT then
 					Popups.show_message(
 						view,
-						mod:localize("preset_editor_import_failed_title"),
-						mod:localize("preset_editor_invalid_preset_string")
+						mod:localize("profile_manager_import_failed_title"),
+						mod:localize("profile_manager_invalid_profile_string")
 					)
 					return
 				end
@@ -399,9 +399,9 @@ Popups.show_import = function(view, category, target_mod_name)
 				if Utils.resolve_mod_name(decoded.mod_name) ~= Utils.resolve_mod_name(target_mod_name) then
 					Popups.show_message(
 						view,
-						mod:localize("preset_editor_import_failed_title"),
+						mod:localize("profile_manager_import_failed_title"),
 						mod:localize(
-							"preset_editor_wrong_mod",
+							"profile_manager_wrong_mod",
 							Utils.get_display_mod_name(decoded.mod_name),
 							Utils.get_display_mod_name(target_mod_name)
 						)
@@ -412,8 +412,8 @@ Popups.show_import = function(view, category, target_mod_name)
 				if type(decoded.settings) ~= "table" then
 					Popups.show_message(
 						view,
-						mod:localize("preset_editor_import_failed_title"),
-						mod:localize("preset_editor_no_preset_settings")
+						mod:localize("profile_manager_import_failed_title"),
+						mod:localize("profile_manager_no_profile_settings")
 					)
 					return
 				end
@@ -421,24 +421,24 @@ Popups.show_import = function(view, category, target_mod_name)
 				local name = Utils.trim(decoded.name)
 
 				if name == "" then
-					name = mod:localize("preset_editor_imported_name")
+					name = mod:localize("profile_manager_imported_name")
 				end
 
 				Popups.show_confirmation(
 					view,
-					mod:localize("preset_editor_import_title"),
-					mod:localize("preset_editor_import_confirm", name, Utils.get_display_mod_name(target_mod_name)),
+					mod:localize("profile_manager_import_title"),
+					mod:localize("profile_manager_import_confirm", name, Utils.get_display_mod_name(target_mod_name)),
 					function()
-						local presets, mod_presets = Core.get_mod_preset_bucket(target_mod_name, true)
+						local profiles, mod_profiles = Core.get_mod_profile_bucket(target_mod_name, true)
 
-						mod_presets[name] = Core.preserve_assignment_fields(mod_presets[name], {
+						mod_profiles[name] = Core.preserve_assignment_fields(mod_profiles[name], {
 							settings = decoded.settings,
 							imported = true,
 						})
-						Core.save_preset_store(presets)
+						Core.save_profile_store(profiles)
 						Core.backup_mod_settings(target_mod_name, name)
 						Core.apply_settings(view, target_mod_name, decoded.settings, name)
-						Popups.refresh_preset_panel(view)
+						Popups.refresh_profile_panel(view)
 					end
 				)
 			end,
@@ -452,8 +452,8 @@ Popups.show_import = function(view, category, target_mod_name)
 	}
 
 	Popups.show_popup(view, {
-		title_text_unlocalized = mod:localize("preset_editor_import_json_title"),
-		description_text_unlocalized = mod:localize("preset_editor_import_json_description"),
+		title_text_unlocalized = mod:localize("profile_manager_import_json_title"),
+		description_text_unlocalized = mod:localize("profile_manager_import_json_description"),
 		type = "default",
 		options = options,
 	})
@@ -463,10 +463,10 @@ Popups.show_global_import = function(view)
 	local options = {
 		{
 			template_type = "terminal_input_field",
-			keyboard_title = mod:localize("preset_editor_global_json_title"),
+			keyboard_title = mod:localize("profile_manager_global_json_title"),
 		},
 		{
-			text = mod:localize("preset_editor_import_button"),
+			text = mod:localize("profile_manager_import_button"),
 			no_localization = true,
 			close_on_pressed = true,
 			callback = function(json_text)
@@ -475,17 +475,20 @@ Popups.show_global_import = function(view)
 				if not ok or type(decoded) ~= "table" then
 					Popups.show_message(
 						view,
-						mod:localize("preset_editor_import_failed_title"),
-						mod:localize("preset_editor_json_unreadable")
+						mod:localize("profile_manager_import_failed_title"),
+						mod:localize("profile_manager_json_unreadable")
 					)
 					return
 				end
 
-				if decoded.format ~= Constants.GLOBAL_PRESET_FORMAT then
+				if
+					decoded.format ~= Constants.GLOBAL_PROFILE_FORMAT
+					and decoded.format ~= Constants.LEGACY_GLOBAL_PROFILE_FORMAT
+				then
 					Popups.show_message(
 						view,
-						mod:localize("preset_editor_import_failed_title"),
-						mod:localize("preset_editor_invalid_global_string")
+						mod:localize("profile_manager_import_failed_title"),
+						mod:localize("profile_manager_invalid_global_string")
 					)
 					return
 				end
@@ -495,8 +498,8 @@ Popups.show_global_import = function(view)
 				if not mods then
 					Popups.show_message(
 						view,
-						mod:localize("preset_editor_import_failed_title"),
-						mod:localize("preset_editor_no_mod_settings")
+						mod:localize("profile_manager_import_failed_title"),
+						mod:localize("profile_manager_no_mod_settings")
 					)
 					return
 				end
@@ -504,24 +507,24 @@ Popups.show_global_import = function(view)
 				local name = Utils.trim(decoded.name)
 
 				if name == "" then
-					name = mod:localize("preset_editor_imported_global_name")
+					name = mod:localize("profile_manager_imported_global_name")
 				end
 
 				Popups.show_confirmation(
 					view,
-					mod:localize("preset_editor_import_global_title"),
-					mod:localize("preset_editor_import_global_confirm", name, mod:localize("preset_editor_all_mods")),
+					mod:localize("profile_manager_import_global_title"),
+					mod:localize("profile_manager_import_global_confirm", name, mod:localize("profile_manager_all_mods")),
 					function()
-						local presets = Core.get_global_preset_store()
+						local profiles = Core.get_global_profile_store()
 
-						presets[name] = Core.preserve_assignment_fields(presets[name], {
+						profiles[name] = Core.preserve_assignment_fields(profiles[name], {
 							mods = mods,
 							imported = true,
 						})
-						Core.save_global_preset_store(presets)
+						Core.save_global_profile_store(profiles)
 						Core.backup_global_settings(name)
 						Core.apply_global_settings(view, mods, name)
-						Popups.refresh_preset_panel(view)
+						Popups.refresh_profile_panel(view)
 					end
 				)
 			end,
@@ -535,8 +538,8 @@ Popups.show_global_import = function(view)
 	}
 
 	Popups.show_popup(view, {
-		title_text_unlocalized = mod:localize("preset_editor_import_global_json_title"),
-		description_text_unlocalized = mod:localize("preset_editor_import_global_json_description"),
+		title_text_unlocalized = mod:localize("profile_manager_import_global_json_title"),
+		description_text_unlocalized = mod:localize("profile_manager_import_global_json_description"),
 		type = "default",
 		options = options,
 	})
@@ -548,8 +551,8 @@ Popups.show_save = function(view, category, target_mod_name)
 	if not target_mod_name then
 		Popups.show_message(
 			view,
-			mod:localize("preset_editor_save_failed_title"),
-			mod:localize("preset_editor_target_mod_missing")
+			mod:localize("profile_manager_save_failed_title"),
+			mod:localize("profile_manager_target_mod_missing")
 		)
 		return
 	end
@@ -558,10 +561,10 @@ Popups.show_save = function(view, category, target_mod_name)
 		{
 			template_type = "terminal_input_field",
 			max_length = 60,
-			keyboard_title = mod:localize("preset_editor_preset_name_title"),
+			keyboard_title = mod:localize("profile_manager_profile_name_title"),
 		},
 		{
-			text = mod:localize("preset_editor_save_button"),
+			text = mod:localize("profile_manager_save_button"),
 			no_localization = true,
 			close_on_pressed = true,
 			callback = function(name_text)
@@ -570,8 +573,8 @@ Popups.show_save = function(view, category, target_mod_name)
 				if name == "" then
 					Popups.show_message(
 						view,
-						mod:localize("preset_editor_save_failed_title"),
-						mod:localize("preset_editor_enter_name")
+						mod:localize("profile_manager_save_failed_title"),
+						mod:localize("profile_manager_enter_name")
 					)
 					return
 				end
@@ -582,33 +585,33 @@ Popups.show_save = function(view, category, target_mod_name)
 					if not settings then
 						Popups.show_message(
 							view,
-							mod:localize("preset_editor_save_failed_title"),
-							mod:localize("preset_editor_target_mod_missing")
+							mod:localize("profile_manager_save_failed_title"),
+							mod:localize("profile_manager_target_mod_missing")
 						)
 						return
 					end
 
-					local presets, mod_presets = Core.get_mod_preset_bucket(target_mod_name, true)
+					local profiles, mod_profiles = Core.get_mod_profile_bucket(target_mod_name, true)
 
-					mod_presets[name] = Core.preserve_assignment_fields(mod_presets[name], {
+					mod_profiles[name] = Core.preserve_assignment_fields(mod_profiles[name], {
 						settings = settings,
 					})
-					Core.save_preset_store(presets)
-					Popups.refresh_preset_panel(view)
+					Core.save_profile_store(profiles)
+					Popups.refresh_profile_panel(view)
 					Popups.show_message(
 						view,
-						mod:localize("preset_editor_saved_title"),
-						mod:localize("preset_editor_saved", name)
+						mod:localize("profile_manager_saved_title"),
+						mod:localize("profile_manager_saved", name)
 					)
 				end
 
-				local _, mod_presets = Core.get_mod_preset_bucket(target_mod_name, false)
+				local _, mod_profiles = Core.get_mod_profile_bucket(target_mod_name, false)
 
-				if mod_presets and mod_presets[name] then
+				if mod_profiles and mod_profiles[name] then
 					Popups.show_confirmation(
 						view,
-						mod:localize("preset_editor_overwrite_title"),
-						mod:localize("preset_editor_overwrite", name),
+						mod:localize("profile_manager_overwrite_title"),
+						mod:localize("profile_manager_overwrite", name),
 						do_save
 					)
 				else
@@ -625,8 +628,8 @@ Popups.show_save = function(view, category, target_mod_name)
 	}
 
 	Popups.show_popup(view, {
-		title_text_unlocalized = mod:localize("preset_editor_save_title"),
-		description_text_unlocalized = mod:localize("preset_editor_save_description"),
+		title_text_unlocalized = mod:localize("profile_manager_save_title"),
+		description_text_unlocalized = mod:localize("profile_manager_save_description"),
 		type = "default",
 		options = options,
 	})
@@ -637,10 +640,10 @@ Popups.show_global_save = function(view)
 		{
 			template_type = "terminal_input_field",
 			max_length = 60,
-			keyboard_title = mod:localize("preset_editor_global_name_title"),
+			keyboard_title = mod:localize("profile_manager_global_name_title"),
 		},
 		{
-			text = mod:localize("preset_editor_save_button"),
+			text = mod:localize("profile_manager_save_button"),
 			no_localization = true,
 			close_on_pressed = true,
 			callback = function(name_text)
@@ -649,8 +652,8 @@ Popups.show_global_save = function(view)
 				if name == "" then
 					Popups.show_message(
 						view,
-						mod:localize("preset_editor_save_failed_title"),
-						mod:localize("preset_editor_enter_name")
+						mod:localize("profile_manager_save_failed_title"),
+						mod:localize("profile_manager_enter_name")
 					)
 					return
 				end
@@ -661,33 +664,33 @@ Popups.show_global_save = function(view)
 					if not mods then
 						Popups.show_message(
 							view,
-							mod:localize("preset_editor_save_failed_title"),
-							mod:localize("preset_editor_no_settings_to_save")
+							mod:localize("profile_manager_save_failed_title"),
+							mod:localize("profile_manager_no_settings_to_save")
 						)
 						return
 					end
 
-					local presets = Core.get_global_preset_store()
+					local profiles = Core.get_global_profile_store()
 
-					presets[name] = Core.preserve_assignment_fields(presets[name], {
+					profiles[name] = Core.preserve_assignment_fields(profiles[name], {
 						mods = mods,
 					})
-					Core.save_global_preset_store(presets)
-					Popups.refresh_preset_panel(view)
+					Core.save_global_profile_store(profiles)
+					Popups.refresh_profile_panel(view)
 					Popups.show_message(
 						view,
-						mod:localize("preset_editor_saved_title"),
-						mod:localize("preset_editor_saved_global", name)
+						mod:localize("profile_manager_saved_title"),
+						mod:localize("profile_manager_saved_global", name)
 					)
 				end
 
-				local presets = Core.get_global_preset_store()
+				local profiles = Core.get_global_profile_store()
 
-				if presets[name] then
+				if profiles[name] then
 					Popups.show_confirmation(
 						view,
-						mod:localize("preset_editor_overwrite_title"),
-						mod:localize("preset_editor_overwrite_global", name),
+						mod:localize("profile_manager_overwrite_title"),
+						mod:localize("profile_manager_overwrite_global", name),
 						do_save
 					)
 				else
@@ -704,71 +707,71 @@ Popups.show_global_save = function(view)
 	}
 
 	Popups.show_popup(view, {
-		title_text_unlocalized = mod:localize("preset_editor_save_global_title"),
+		title_text_unlocalized = mod:localize("profile_manager_save_global_title"),
 		description_text_unlocalized = mod:localize(
-			"preset_editor_save_global_description",
-			mod:localize("preset_editor_all_mods")
+			"profile_manager_save_global_description",
+			mod:localize("profile_manager_all_mods")
 		),
 		type = "default",
 		options = options,
 	})
 end
 
-Popups.show_preset_options = function(view, category, target_mod_name, name)
-	local _, mod_presets = Core.get_mod_preset_bucket(target_mod_name, false)
-	local preset = mod_presets and mod_presets[name] or nil
+Popups.show_profile_options = function(view, category, target_mod_name, name)
+	local _, mod_profiles = Core.get_mod_profile_bucket(target_mod_name, false)
+	local profile = mod_profiles and mod_profiles[name] or nil
 
-	if type(preset) ~= "table" or type(preset.settings) ~= "table" then
+	if type(profile) ~= "table" or type(profile.settings) ~= "table" then
 		Popups.show_message(
 			view,
-			mod:localize("preset_editor_error_title"),
-			mod:localize("preset_editor_not_found", tostring(name))
+			mod:localize("profile_manager_error_title"),
+			mod:localize("profile_manager_not_found", tostring(name))
 		)
 		return
 	end
 
 	local options = {
 		{
-			text = mod:localize("preset_editor_apply_option", name),
+			text = mod:localize("profile_manager_apply_option", name),
 			no_localization = true,
 			close_on_pressed = true,
 			callback = function()
 				Popups.show_confirmation(
 					view,
-					mod:localize("preset_editor_apply_title"),
-					mod:localize("preset_editor_apply_confirm", name, Utils.get_display_mod_name(target_mod_name)),
+					mod:localize("profile_manager_apply_title"),
+					mod:localize("profile_manager_apply_confirm", name, Utils.get_display_mod_name(target_mod_name)),
 					function()
-						Core.apply_settings(view, target_mod_name, preset.settings, name)
+						Core.apply_settings(view, target_mod_name, profile.settings, name)
 					end
 				)
 			end,
 		},
 		{
-			text = mod:localize("preset_editor_export_option", name),
+			text = mod:localize("profile_manager_export_option", name),
 			no_localization = true,
 			close_on_pressed = true,
 			callback = function()
-				Popups.show_export(view, name, preset.settings, target_mod_name)
+				Popups.show_export(view, name, profile.settings, target_mod_name)
 			end,
 		},
 		{
-			text = mod:localize("preset_editor_delete_option", name),
+			text = mod:localize("profile_manager_delete_option", name),
 			no_localization = true,
 			close_on_pressed = true,
 			callback = function()
 				Popups.show_confirmation(
 					view,
-					mod:localize("preset_editor_delete_title"),
-					mod:localize("preset_editor_delete_confirm", name),
+					mod:localize("profile_manager_delete_title"),
+					mod:localize("profile_manager_delete_confirm", name),
 					function()
-						local current_presets, current_mod_presets = Core.get_mod_preset_bucket(target_mod_name, false)
+						local current_profiles, current_mod_profiles = Core.get_mod_profile_bucket(target_mod_name, false)
 
-						if current_mod_presets then
-							current_mod_presets[name] = nil
-							Core.save_preset_store(current_presets)
+						if current_mod_profiles then
+							current_mod_profiles[name] = nil
+							Core.save_profile_store(current_profiles)
 						end
 
-						Popups.refresh_preset_panel(view)
+						Popups.refresh_profile_panel(view)
 					end
 				)
 			end,
@@ -779,7 +782,7 @@ Popups.show_preset_options = function(view, category, target_mod_name, name)
 			close_on_pressed = true,
 			hotkey = "back",
 			callback = function()
-				mod.open_preset_editor(view, category)
+				mod.open_profile_manager(view, category)
 			end,
 		},
 	}
@@ -787,7 +790,7 @@ Popups.show_preset_options = function(view, category, target_mod_name, name)
 	Popups.show_popup(view, {
 		title_text_unlocalized = tostring(name),
 		description_text_unlocalized = mod:localize(
-			"preset_editor_description",
+			"profile_manager_description",
 			Utils.get_display_mod_name(target_mod_name)
 		),
 		type = "default",
@@ -795,30 +798,30 @@ Popups.show_preset_options = function(view, category, target_mod_name, name)
 	})
 end
 
-Popups.show_global_preset_options = function(view, name)
-	local presets = Core.get_global_preset_store()
-	local preset = presets[name]
-	local mods = type(preset) == "table" and Core.normalize_global_mods(preset.mods) or nil
+Popups.show_global_profile_options = function(view, name)
+	local profiles = Core.get_global_profile_store()
+	local profile = profiles[name]
+	local mods = type(profile) == "table" and Core.normalize_global_mods(profile.mods) or nil
 
 	if not mods then
 		Popups.show_message(
 			view,
-			mod:localize("preset_editor_error_title"),
-			mod:localize("preset_editor_global_not_found", tostring(name))
+			mod:localize("profile_manager_error_title"),
+			mod:localize("profile_manager_global_not_found", tostring(name))
 		)
 		return
 	end
 
 	local options = {
 		{
-			text = mod:localize("preset_editor_apply_option", name),
+			text = mod:localize("profile_manager_apply_option", name),
 			no_localization = true,
 			close_on_pressed = true,
 			callback = function()
 				Popups.show_confirmation(
 					view,
-					mod:localize("preset_editor_apply_global_title"),
-					mod:localize("preset_editor_apply_global_confirm", name, mod:localize("preset_editor_all_mods")),
+					mod:localize("profile_manager_apply_global_title"),
+					mod:localize("profile_manager_apply_global_confirm", name, mod:localize("profile_manager_all_mods")),
 					function()
 						Core.apply_global_settings(view, mods, name)
 					end
@@ -826,7 +829,7 @@ Popups.show_global_preset_options = function(view, name)
 			end,
 		},
 		{
-			text = mod:localize("preset_editor_export_option", name),
+			text = mod:localize("profile_manager_export_option", name),
 			no_localization = true,
 			close_on_pressed = true,
 			callback = function()
@@ -834,20 +837,20 @@ Popups.show_global_preset_options = function(view, name)
 			end,
 		},
 		{
-			text = mod:localize("preset_editor_delete_option", name),
+			text = mod:localize("profile_manager_delete_option", name),
 			no_localization = true,
 			close_on_pressed = true,
 			callback = function()
 				Popups.show_confirmation(
 					view,
-					mod:localize("preset_editor_delete_title"),
-					mod:localize("preset_editor_delete_global_confirm", name),
+					mod:localize("profile_manager_delete_title"),
+					mod:localize("profile_manager_delete_global_confirm", name),
 					function()
-						local current_presets = Core.get_global_preset_store()
+						local current_profiles = Core.get_global_profile_store()
 
-						current_presets[name] = nil
-						Core.save_global_preset_store(current_presets)
-						Popups.refresh_preset_panel(view)
+						current_profiles[name] = nil
+						Core.save_global_profile_store(current_profiles)
+						Popups.refresh_profile_panel(view)
 					end
 				)
 			end,
@@ -858,14 +861,14 @@ Popups.show_global_preset_options = function(view, name)
 			close_on_pressed = true,
 			hotkey = "back",
 			callback = function()
-				mod.open_global_preset_editor(view)
+				mod.open_global_profile_manager(view)
 			end,
 		},
 	}
 
 	Popups.show_popup(view, {
 		title_text_unlocalized = tostring(name),
-		description_text_unlocalized = mod:localize("preset_editor_global_description"),
+		description_text_unlocalized = mod:localize("profile_manager_global_description"),
 		type = "default",
 		options = options,
 	})
@@ -888,7 +891,11 @@ mod.decode_global_profile_settings = function(data)
 		return nil
 	end
 
-	if decoded.format and decoded.format ~= Constants.GLOBAL_PRESET_FORMAT then
+	if
+		decoded.format
+		and decoded.format ~= Constants.GLOBAL_PROFILE_FORMAT
+		and decoded.format ~= Constants.LEGACY_GLOBAL_PROFILE_FORMAT
+	then
 		return nil
 	end
 

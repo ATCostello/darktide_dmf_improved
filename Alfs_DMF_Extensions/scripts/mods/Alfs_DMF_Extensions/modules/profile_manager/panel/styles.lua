@@ -3,8 +3,8 @@ local mod = get_mod("Alfs_DMF_Extensions")
 local ButtonPassTemplates = require("scripts/ui/pass_templates/button_pass_templates")
 local UIFontSettings = require("scripts/managers/ui/ui_font_settings")
 
-local Styles = mod._preset_panel_styles or {}
-mod._preset_panel_styles = Styles
+local Styles = mod._profile_panel_styles or {}
+mod._profile_panel_styles = Styles
 
 local function color(value, fallback)
 	return value and value(255, true) or fallback

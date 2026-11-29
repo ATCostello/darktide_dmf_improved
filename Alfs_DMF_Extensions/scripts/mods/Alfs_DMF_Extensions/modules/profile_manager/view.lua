@@ -1,14 +1,14 @@
 local mod = get_mod("Alfs_DMF_Extensions")
 
-local Utils = mod._preset_utils
-local Core = mod._preset_core
-local Constants = mod._preset_constants
-local Popups = mod._preset_popups
+local Utils = mod._profile_utils
+local Core = mod._profile_core
+local Constants = mod._profile_constants
+local Popups = mod._profile_popups
 
-local View = mod._preset_view or {}
-mod._preset_view = View
+local View = mod._profile_view or {}
+mod._profile_view = View
 
-local function clear_stale_preset_panel_view(handler)
+local function clear_stale_profile_panel_view(handler)
 	local active_views_data = handler and handler._active_views_data
 	local active_views_array = handler and handler._active_views_array
 
@@ -16,14 +16,14 @@ local function clear_stale_preset_panel_view(handler)
 		return
 	end
 
-	local view_data = active_views_data[Constants.PRESET_PANEL_VIEW]
+	local view_data = active_views_data[Constants.PROFILE_PANEL_VIEW]
 	local instance = view_data and view_data.instance
 
 	if not instance then
-		active_views_data[Constants.PRESET_PANEL_VIEW] = nil
+		active_views_data[Constants.PROFILE_PANEL_VIEW] = nil
 
-		if mod._preset_panel_restore_settings_state_bound_if_settings_closed then
-			mod._preset_panel_restore_settings_state_bound_if_settings_closed()
+		if mod._profile_panel_restore_settings_state_bound_if_settings_closed then
+			mod._profile_panel_restore_settings_state_bound_if_settings_closed()
 		end
 	end
 
@@ -31,7 +31,7 @@ local function clear_stale_preset_panel_view(handler)
 	local index = 1
 
 	while index <= #active_views_array do
-		if active_views_array[index] == Constants.PRESET_PANEL_VIEW then
+		if active_views_array[index] == Constants.PROFILE_PANEL_VIEW then
 			if keep > 0 then
 				keep = keep - 1
 				index = index + 1
@@ -46,8 +46,8 @@ local function clear_stale_preset_panel_view(handler)
 	handler._num_active_views = #active_views_array
 end
 
-local function install_stale_preset_panel_hook()
-	if mod._preset_panel_stale_view_hook_installed or type(mod.hook_safe) ~= "function" then
+local function install_stale_profile_panel_hook()
+	if mod._profile_panel_stale_view_hook_installed or type(mod.hook_safe) ~= "function" then
 		return
 	end
 
@@ -58,17 +58,17 @@ local function install_stale_preset_panel_hook()
 		return
 	end
 
-	mod._preset_panel_stale_view_hook_installed = true
+	mod._profile_panel_stale_view_hook_installed = true
 
 	mod:hook_safe(handler_class, "_force_close", function(self, view_name)
-		if view_name == Constants.PRESET_PANEL_VIEW then
-			clear_stale_preset_panel_view(self)
+		if view_name == Constants.PROFILE_PANEL_VIEW then
+			clear_stale_profile_panel_view(self)
 		end
 	end)
 end
 
 local function install_settings_close_guard()
-	if mod._preset_panel_close_guard_installed or type(mod.hook) ~= "function" then
+	if mod._profile_panel_close_guard_installed or type(mod.hook) ~= "function" then
 		return
 	end
 
@@ -80,7 +80,7 @@ local function install_settings_close_guard()
 		return
 	end
 
-	mod._preset_panel_close_guard_installed = true
+	mod._profile_panel_close_guard_installed = true
 
 	local function should_block_settings_close(self, view_name, force_close)
 		if view_name ~= "dmf_options_view" or force_close then
@@ -97,8 +97,8 @@ local function install_settings_close_guard()
 
 		return type(handler) == "table"
 			and type(handler.view_active) == "function"
-			and handler:view_active(Constants.PRESET_PANEL_VIEW)
-			and not handler:is_view_closing(Constants.PRESET_PANEL_VIEW)
+			and handler:view_active(Constants.PROFILE_PANEL_VIEW)
+			and not handler:is_view_closing(Constants.PROFILE_PANEL_VIEW)
 	end
 
 	mod:hook(ui_manager, "close_view", function(func, self, view_name, force_close, ...)
@@ -137,8 +137,8 @@ local function settings_view_settings()
 	return cached_settings_view_settings or nil
 end
 
-mod._preset_panel_suspend_settings_state_bound = function()
-	if mod._preset_panel_saved_settings_state_bound ~= nil then
+mod._profile_panel_suspend_settings_state_bound = function()
+	if mod._profile_panel_saved_settings_state_bound ~= nil then
 		return
 	end
 
@@ -148,18 +148,18 @@ mod._preset_panel_suspend_settings_state_bound = function()
 		return
 	end
 
-	mod._preset_panel_saved_settings_state_bound = settings.state_bound
+	mod._profile_panel_saved_settings_state_bound = settings.state_bound
 	settings.state_bound = false
 end
 
-mod._preset_panel_restore_settings_state_bound = function()
-	if mod._preset_panel_saved_settings_state_bound == nil then
+mod._profile_panel_restore_settings_state_bound = function()
+	if mod._profile_panel_saved_settings_state_bound == nil then
 		return
 	end
 
-	local saved_state_bound = mod._preset_panel_saved_settings_state_bound
+	local saved_state_bound = mod._profile_panel_saved_settings_state_bound
 
-	mod._preset_panel_saved_settings_state_bound = nil
+	mod._profile_panel_saved_settings_state_bound = nil
 
 	local settings = settings_view_settings()
 
@@ -168,43 +168,43 @@ mod._preset_panel_restore_settings_state_bound = function()
 	end
 end
 
-mod._preset_panel_restore_settings_state_bound_if_settings_closed = function()
+mod._profile_panel_restore_settings_state_bound_if_settings_closed = function()
 	local ui = Managers and Managers.ui
 
 	if ui and type(ui.view_active) == "function" and ui:view_active("dmf_options_view") then
 		return
 	end
 
-	mod._preset_panel_restore_settings_state_bound()
+	mod._profile_panel_restore_settings_state_bound()
 end
 
-mod._close_preset_panel_if_open = function()
+mod._close_profile_panel_if_open = function()
 	local ui = Managers and Managers.ui
 
 	if not ui then
 		return
 	end
 
-	clear_stale_preset_panel_view(ui._view_handler)
+	clear_stale_profile_panel_view(ui._view_handler)
 
 	if
 		type(ui.view_active) == "function"
-		and ui:view_active(Constants.PRESET_PANEL_VIEW)
+		and ui:view_active(Constants.PROFILE_PANEL_VIEW)
 		and type(ui.close_view) == "function"
 	then
-		ui:close_view(Constants.PRESET_PANEL_VIEW, true)
+		ui:close_view(Constants.PROFILE_PANEL_VIEW, true)
 	end
 end
 
 View.open_panel = function(scope)
-	if not Core.presets_enabled() then
+	if not Core.profiles_enabled() then
 		return false
 	end
 
-	install_stale_preset_panel_hook()
+	install_stale_profile_panel_hook()
 	install_settings_close_guard()
 
-	if not mod._preset_panel_registered then
+	if not mod._profile_panel_registered then
 		return false
 	end
 
@@ -214,12 +214,12 @@ View.open_panel = function(scope)
 		return false
 	end
 
-	clear_stale_preset_panel_view(ui._view_handler)
+	clear_stale_profile_panel_view(ui._view_handler)
 
-	mod._preset_panel_context = scope
+	mod._profile_panel_context = scope
 
-	if type(ui.view_active) == "function" and ui:view_active(Constants.PRESET_PANEL_VIEW) then
-		local instance = type(ui.view_instance) == "function" and ui:view_instance(Constants.PRESET_PANEL_VIEW) or nil
+	if type(ui.view_active) == "function" and ui:view_active(Constants.PROFILE_PANEL_VIEW) then
+		local instance = type(ui.view_instance) == "function" and ui:view_instance(Constants.PROFILE_PANEL_VIEW) or nil
 
 		if instance and type(instance._set_scope) == "function" then
 			instance:_set_scope(scope)
@@ -228,30 +228,30 @@ View.open_panel = function(scope)
 		return true
 	end
 
-	mod._preset_panel_suspend_settings_state_bound()
+	mod._profile_panel_suspend_settings_state_bound()
 
 	local opened = ui:open_view(
-		Constants.PRESET_PANEL_VIEW,
+		Constants.PROFILE_PANEL_VIEW,
 		nil,
 		false,
 		false,
 		nil,
 		scope,
-		{ use_transition_ui = false, game_world_blur = Constants.PRESET_PANEL_BLUR }
+		{ use_transition_ui = false, game_world_blur = Constants.PROFILE_PANEL_BLUR }
 	)
 
 	if opened == false then
-		mod._preset_panel_restore_settings_state_bound()
+		mod._profile_panel_restore_settings_state_bound()
 	end
 
 	return true
 end
 
-mod._preset_panel_get_scope = function()
-	return mod._preset_panel_context or Core.make_global_scope()
+mod._profile_panel_get_scope = function()
+	return mod._profile_panel_context or Core.make_global_scope()
 end
 
-mod._preset_panel_scope_for_view = function(view)
+mod._profile_panel_scope_for_view = function(view)
 	if view then
 		if type(view._scope) == "table" then
 			return view._scope
@@ -262,65 +262,65 @@ mod._preset_panel_scope_for_view = function(view)
 		end
 	end
 
-	return mod._preset_panel_get_scope()
+	return mod._profile_panel_get_scope()
 end
 
-mod._preset_panel_get_scope_name = function()
-	return Core.scope_display_name(mod._preset_panel_get_scope())
+mod._profile_panel_get_scope_name = function()
+	return Core.scope_display_name(mod._profile_panel_get_scope())
 end
 
-mod._preset_panel_get_names = function(scope)
-	return Core.get_preset_names(scope)
+mod._profile_panel_get_names = function(scope)
+	return Core.get_profile_names(scope)
 end
 
-mod._preset_panel_get_preset = function(scope, name)
-	return Core.get_scope_preset(scope, name)
+mod._profile_panel_get_profile = function(scope, name)
+	return Core.get_scope_profile(scope, name)
 end
 
-mod._preset_panel_get_settings = function(scope)
+mod._profile_panel_get_settings = function(scope)
 	return Core.scope_capture_settings(scope)
 end
 
-mod._preset_panel_apply = function(view, scope, name)
-	local preset = Core.get_scope_preset(scope, name)
-	local preset_settings = Core.get_preset_settings(scope, preset)
+mod._profile_panel_apply = function(view, scope, name)
+	local profile = Core.get_scope_profile(scope, name)
+	local profile_settings = Core.get_profile_settings(scope, profile)
 
-	if not preset_settings then
+	if not profile_settings then
 		Popups.show_message(
 			view,
-			mod:localize("preset_editor_error_title"),
-			mod:localize("preset_editor_not_found", tostring(name))
+			mod:localize("profile_manager_error_title"),
+			mod:localize("profile_manager_not_found", tostring(name))
 		)
 		return
 	end
 
 	Popups.show_confirmation(
 		view,
-		mod:localize("preset_editor_apply_title"),
-		mod:localize("preset_editor_apply_any_confirm", name, Core.scope_display_name(scope)),
+		mod:localize("profile_manager_apply_title"),
+		mod:localize("profile_manager_apply_any_confirm", name, Core.scope_display_name(scope)),
 		function()
-			Core.apply_scope_settings(scope, preset_settings, name, view, true)
-			Popups.refresh_preset_panel_selection(view)
+			Core.apply_scope_settings(scope, profile_settings, name, view, true)
+			Popups.refresh_profile_panel_selection(view)
 		end
 	)
 end
 
-mod._preset_panel_delete = function(view, scope, name)
+mod._profile_panel_delete = function(view, scope, name)
 	Popups.show_confirmation(
 		view,
-		mod:localize("preset_editor_delete_title"),
-		mod:localize("preset_editor_delete_confirm", name),
+		mod:localize("profile_manager_delete_title"),
+		mod:localize("profile_manager_delete_confirm", name),
 		function()
-			local presets = Core.get_scope_presets(scope)
+			local profiles = Core.get_scope_profiles(scope)
 
-			presets[name] = nil
-			Core.save_scope_presets(scope, presets)
-			Popups.refresh_preset_panel(view)
+			profiles[name] = nil
+			Core.save_scope_profiles(scope, profiles)
+			Popups.refresh_profile_panel(view)
 		end
 	)
 end
 
-mod._preset_panel_show_save = function(view, scope)
+mod._profile_panel_show_save = function(view, scope)
 	if Core.is_global_scope(scope) then
 		Popups.show_global_save(view)
 		return
@@ -331,8 +331,8 @@ mod._preset_panel_show_save = function(view, scope)
 	if not mod_name then
 		Popups.show_message(
 			view,
-			mod:localize("preset_editor_save_failed_title"),
-			mod:localize("preset_editor_target_mod_missing")
+			mod:localize("profile_manager_save_failed_title"),
+			mod:localize("profile_manager_target_mod_missing")
 		)
 		return
 	end
@@ -340,7 +340,7 @@ mod._preset_panel_show_save = function(view, scope)
 	Popups.show_save(view, scope and scope.category, mod_name)
 end
 
-mod._preset_panel_show_import = function(view, scope)
+mod._profile_panel_show_import = function(view, scope)
 	if Core.is_global_scope(scope) then
 		Popups.show_global_import(view)
 		return
@@ -351,8 +351,8 @@ mod._preset_panel_show_import = function(view, scope)
 	if not mod_name then
 		Popups.show_message(
 			view,
-			mod:localize("preset_editor_import_failed_title"),
-			mod:localize("preset_editor_target_mod_missing")
+			mod:localize("profile_manager_import_failed_title"),
+			mod:localize("profile_manager_target_mod_missing")
 		)
 		return
 	end
@@ -360,21 +360,21 @@ mod._preset_panel_show_import = function(view, scope)
 	Popups.show_import(view, scope and scope.category, mod_name)
 end
 
-mod._preset_panel_show_export = function(view, scope, name)
-	local preset = Core.get_scope_preset(scope, name)
-	local preset_settings = Core.get_preset_settings(scope, preset)
+mod._profile_panel_show_export = function(view, scope, name)
+	local profile = Core.get_scope_profile(scope, name)
+	local profile_settings = Core.get_profile_settings(scope, profile)
 
-	if not preset_settings then
+	if not profile_settings then
 		Popups.show_message(
 			view,
-			mod:localize("preset_editor_export_failed_title"),
-			mod:localize("preset_editor_not_found", tostring(name))
+			mod:localize("profile_manager_export_failed_title"),
+			mod:localize("profile_manager_not_found", tostring(name))
 		)
 		return
 	end
 
 	if Core.is_global_scope(scope) then
-		Popups.copy_global_selected_json(view, name, preset_settings)
+		Popups.copy_global_selected_json(view, name, profile_settings)
 		return
 	end
 
@@ -383,23 +383,23 @@ mod._preset_panel_show_export = function(view, scope, name)
 	if not target_mod_name then
 		Popups.show_message(
 			view,
-			mod:localize("preset_editor_export_failed_title"),
-			mod:localize("preset_editor_target_mod_missing")
+			mod:localize("profile_manager_export_failed_title"),
+			mod:localize("profile_manager_target_mod_missing")
 		)
 		return
 	end
 
-	Popups.copy_per_mod_selected_json(view, name, preset_settings, target_mod_name)
+	Popups.copy_per_mod_selected_json(view, name, profile_settings, target_mod_name)
 end
 
-mod._preset_panel_show_current_export = function(view, scope)
+mod._profile_panel_show_current_export = function(view, scope)
 	local settings = Core.scope_capture_settings(scope)
 
 	if type(settings) ~= "table" or not next(settings) then
 		Popups.show_message(
 			view,
-			mod:localize("preset_editor_export_failed_title"),
-			mod:localize("preset_editor_export_nothing")
+			mod:localize("profile_manager_export_failed_title"),
+			mod:localize("profile_manager_export_nothing")
 		)
 		return
 	end
@@ -414,8 +414,8 @@ mod._preset_panel_show_current_export = function(view, scope)
 	if not mod_name then
 		Popups.show_message(
 			view,
-			mod:localize("preset_editor_export_failed_title"),
-			mod:localize("preset_editor_target_mod_missing")
+			mod:localize("profile_manager_export_failed_title"),
+			mod:localize("profile_manager_target_mod_missing")
 		)
 		return
 	end
@@ -423,7 +423,7 @@ mod._preset_panel_show_current_export = function(view, scope)
 	Popups.copy_per_mod_current_json(view, settings, mod_name)
 end
 
-mod._preset_panel_get_scope_options = function()
+mod._profile_panel_get_scope_options = function()
 	local regular_options = {}
 	local pinned_options = {}
 	local dmf = Utils.get_dmf()
@@ -479,7 +479,7 @@ mod._preset_panel_get_scope_options = function()
 
 	local options = {
 		{
-			display_name = mod:localize("preset_editor_all_mods"),
+			display_name = mod:localize("profile_manager_all_mods"),
 			sort_name = "",
 			scope = Core.make_global_scope(),
 		},
@@ -496,12 +496,12 @@ mod._preset_panel_get_scope_options = function()
 	return options
 end
 
-mod._preset_panel_set_scope = function(view, scope)
+mod._profile_panel_set_scope = function(view, scope)
 	if type(scope) ~= "table" then
 		return
 	end
 
-	mod._preset_panel_context = scope
+	mod._profile_panel_context = scope
 
 	if view then
 		view._scope = scope
@@ -510,12 +510,12 @@ mod._preset_panel_set_scope = function(view, scope)
 	if view and type(view._set_scope) == "function" then
 		view:_set_scope(scope)
 	else
-		Popups.refresh_preset_panel(view)
+		Popups.refresh_profile_panel(view)
 	end
 end
 
-mod._preset_panel_show_scope_dropdown = function(view)
-	local dropdown = mod._preset_panel_dropdown
+mod._profile_panel_show_scope_dropdown = function(view)
+	local dropdown = mod._profile_panel_dropdown
 
 	if dropdown and type(dropdown.open) == "function" then
 		dropdown.open(view)
@@ -523,21 +523,21 @@ mod._preset_panel_show_scope_dropdown = function(view)
 end
 
 if
-	not mod._preset_panel_registered
+	not mod._profile_panel_registered
 	and type(mod.add_require_path) == "function"
 	and type(mod.register_view) == "function"
 then
-	mod:add_require_path(Constants.PRESET_PANEL_PATH)
+	mod:add_require_path(Constants.PROFILE_PANEL_PATH)
 	mod:register_view({
-		view_name = Constants.PRESET_PANEL_VIEW,
+		view_name = Constants.PROFILE_PANEL_VIEW,
 		view_settings = {
 			init_view_function = function()
 				return true
 			end,
-			class = "PresetEditorPanelView",
-			path = Constants.PRESET_PANEL_PATH,
+			class = "ProfileManagerPanelView",
+			path = Constants.PROFILE_PANEL_PATH,
 			disable_game_world = false,
-			game_world_blur = Constants.PRESET_PANEL_BLUR,
+			game_world_blur = Constants.PROFILE_PANEL_BLUR,
 			close_on_hotkey_pressed = false,
 			state_bound = false,
 			parent_transition_view = "dmf_options_view",
@@ -549,21 +549,21 @@ then
 			close_previous = false,
 		},
 	})
-	mod._preset_panel_registered = true
+	mod._profile_panel_registered = true
 end
 
-install_stale_preset_panel_hook()
+install_stale_profile_panel_hook()
 install_settings_close_guard()
 
-mod.open_preset_editor = function(view, category)
-	if not Core.presets_enabled() then
+mod.open_profile_manager = function(view, category)
+	if not Core.profiles_enabled() then
 		return
 	end
 
 	local target_mod_name = Utils.get_target_mod_name(category)
 
 	if not target_mod_name or not get_mod(target_mod_name) then
-		Popups.show_message(view, mod:localize("preset_editor_title"), mod:localize("preset_editor_no_save_settings"))
+		Popups.show_message(view, mod:localize("profile_manager_title"), mod:localize("profile_manager_no_save_settings"))
 		return
 	end
 
@@ -571,12 +571,12 @@ mod.open_preset_editor = function(view, category)
 		return
 	end
 
-	local _, mod_presets = Core.get_mod_preset_bucket(target_mod_name, false)
+	local _, mod_profiles = Core.get_mod_profile_bucket(target_mod_name, false)
 	local names = {}
 
-	if mod_presets then
-		for name, preset in pairs(mod_presets) do
-			if type(preset) == "table" and type(preset.settings) == "table" then
+	if mod_profiles then
+		for name, profile in pairs(mod_profiles) do
+			if type(profile) == "table" and type(profile.settings) == "table" then
 				names[#names + 1] = name
 			end
 		end
@@ -592,13 +592,13 @@ mod.open_preset_editor = function(view, category)
 			no_localization = true,
 			close_on_pressed = true,
 			callback = function()
-				Popups.show_preset_options(view, category, target_mod_name, name)
+				Popups.show_profile_options(view, category, target_mod_name, name)
 			end,
 		}
 	end
 
 	options[#options + 1] = {
-		text = mod:localize("preset_editor_save_current_option"),
+		text = mod:localize("profile_manager_save_current_option"),
 		no_localization = true,
 		close_on_pressed = true,
 		callback = function()
@@ -607,7 +607,7 @@ mod.open_preset_editor = function(view, category)
 	}
 
 	options[#options + 1] = {
-		text = mod:localize("preset_editor_export_current_json_option"),
+		text = mod:localize("profile_manager_export_current_json_option"),
 		no_localization = true,
 		close_on_pressed = true,
 		callback = function()
@@ -616,8 +616,8 @@ mod.open_preset_editor = function(view, category)
 			if not settings then
 				Popups.show_message(
 					view,
-					mod:localize("preset_editor_export_failed_title"),
-					mod:localize("preset_editor_target_mod_missing")
+					mod:localize("profile_manager_export_failed_title"),
+					mod:localize("profile_manager_target_mod_missing")
 				)
 				return
 			end
@@ -627,7 +627,7 @@ mod.open_preset_editor = function(view, category)
 	}
 
 	options[#options + 1] = {
-		text = mod:localize("preset_editor_import_json_option"),
+		text = mod:localize("profile_manager_import_json_option"),
 		no_localization = true,
 		close_on_pressed = true,
 		callback = function()
@@ -643,9 +643,9 @@ mod.open_preset_editor = function(view, category)
 	}
 
 	Popups.show_popup(view, {
-		title_text_unlocalized = mod:localize("preset_editor_title"),
+		title_text_unlocalized = mod:localize("profile_manager_title"),
 		description_text_unlocalized = mod:localize(
-			"preset_editor_description",
+			"profile_manager_description",
 			Utils.get_display_mod_name(target_mod_name)
 		),
 		type = "default",
@@ -653,8 +653,8 @@ mod.open_preset_editor = function(view, category)
 	})
 end
 
-mod.open_global_preset_editor = function(view)
-	if not Core.presets_enabled() then
+mod.open_global_profile_manager = function(view)
+	if not Core.profiles_enabled() then
 		return
 	end
 
@@ -662,11 +662,11 @@ mod.open_global_preset_editor = function(view)
 		return
 	end
 
-	local presets = Core.get_global_preset_store()
+	local profiles = Core.get_global_profile_store()
 	local names = {}
 
-	for name, preset in pairs(presets) do
-		if type(preset) == "table" and Core.normalize_global_mods(preset.mods) then
+	for name, profile in pairs(profiles) do
+		if type(profile) == "table" and Core.normalize_global_mods(profile.mods) then
 			names[#names + 1] = name
 		end
 	end
@@ -681,13 +681,13 @@ mod.open_global_preset_editor = function(view)
 			no_localization = true,
 			close_on_pressed = true,
 			callback = function()
-				Popups.show_global_preset_options(view, name)
+				Popups.show_global_profile_options(view, name)
 			end,
 		}
 	end
 
 	options[#options + 1] = {
-		text = mod:localize("preset_editor_save_current_global_option"),
+		text = mod:localize("profile_manager_save_current_global_option"),
 		no_localization = true,
 		close_on_pressed = true,
 		callback = function()
@@ -696,7 +696,7 @@ mod.open_global_preset_editor = function(view)
 	}
 
 	options[#options + 1] = {
-		text = mod:localize("preset_editor_export_current_json_option"),
+		text = mod:localize("profile_manager_export_current_json_option"),
 		no_localization = true,
 		close_on_pressed = true,
 		callback = function()
@@ -705,8 +705,8 @@ mod.open_global_preset_editor = function(view)
 			if not mods then
 				Popups.show_message(
 					view,
-					mod:localize("preset_editor_export_failed_title"),
-					mod:localize("preset_editor_no_export_mods")
+					mod:localize("profile_manager_export_failed_title"),
+					mod:localize("profile_manager_no_export_mods")
 				)
 				return
 			end
@@ -716,7 +716,7 @@ mod.open_global_preset_editor = function(view)
 	}
 
 	options[#options + 1] = {
-		text = mod:localize("preset_editor_import_global_json_option"),
+		text = mod:localize("profile_manager_import_global_json_option"),
 		no_localization = true,
 		close_on_pressed = true,
 		callback = function()
@@ -732,8 +732,8 @@ mod.open_global_preset_editor = function(view)
 	}
 
 	Popups.show_popup(view, {
-		title_text_unlocalized = mod:localize("preset_editor_global_title"),
-		description_text_unlocalized = mod:localize("preset_editor_global_description"),
+		title_text_unlocalized = mod:localize("profile_manager_global_title"),
+		description_text_unlocalized = mod:localize("profile_manager_global_description"),
 		type = "default",
 		options = options,
 	})

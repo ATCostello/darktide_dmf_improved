@@ -1,7 +1,7 @@
 local mod = get_mod("Alfs_DMF_Extensions")
 
-local Utils = mod._preset_utils or {}
-mod._preset_utils = Utils
+local Utils = mod._profile_utils or {}
+mod._profile_utils = Utils
 
 Utils.clone = function(value)
 	if type(value) ~= "table" then
@@ -134,7 +134,7 @@ Utils.decode_json = function(text)
 	local dmf = Utils.get_dmf()
 
 	if dmf and type(dmf.safe_call) == "function" then
-		return dmf.safe_call(mod, { mod:localize("preset_editor_invalid_json") }, cjson.decode, text)
+		return dmf.safe_call(mod, { mod:localize("profile_manager_invalid_json") }, cjson.decode, text)
 	end
 
 	return true, cjson.decode(text)

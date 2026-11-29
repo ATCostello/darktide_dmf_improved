@@ -2,19 +2,19 @@ local mod = get_mod("Alfs_DMF_Extensions")
 
 local UIWidget = require("scripts/managers/ui/ui_widget")
 
-local Core = mod._preset_core
-local Constants = mod._preset_constants
-local Styles = mod._preset_panel_styles
+local Core = mod._profile_core
+local Constants = mod._profile_constants
+local Styles = mod._profile_panel_styles
 
-local Cogs = mod._preset_cogs or {}
-mod._preset_cogs = Cogs
+local Cogs = mod._profile_cogs or {}
+mod._profile_cogs = Cogs
 
 local mod_cog_tooltip_text
 local global_cog_tooltip_text
 
 local function get_mod_cog_tooltip()
 	if not mod_cog_tooltip_text then
-		mod_cog_tooltip_text = mod:localize("preset_editor_tooltip")
+		mod_cog_tooltip_text = mod:localize("profile_manager_tooltip")
 	end
 
 	return mod_cog_tooltip_text
@@ -22,7 +22,7 @@ end
 
 local function get_global_cog_tooltip()
 	if not global_cog_tooltip_text then
-		global_cog_tooltip_text = mod:localize("preset_editor_global_tooltip")
+		global_cog_tooltip_text = mod:localize("profile_manager_global_tooltip")
 	end
 
 	return global_cog_tooltip_text
@@ -55,11 +55,11 @@ local function cog_pass_template(size)
 end
 
 local function add_global_cog_definitions(definitions)
-	if definitions._alfs_global_preset_cog then
+	if definitions._alfs_global_profile_cog then
 		return
 	end
 
-	definitions._alfs_global_preset_cog = true
+	definitions._alfs_global_profile_cog = true
 
 	local size = { Constants.COG_SIZE, Constants.COG_SIZE }
 
@@ -134,7 +134,7 @@ local function sync_mod_cog(self)
 		self._alfs_cog_mod_exists = mod_name ~= nil and get_mod(mod_name) ~= nil
 	end
 
-	local visible = Core.presets_enabled()
+	local visible = Core.profiles_enabled()
 		and mod_name ~= nil
 		and not category_entry.is_toggle_mods_category
 		and self._alfs_cog_mod_exists == true
@@ -216,7 +216,24 @@ local function update_global_cog_tooltip_proxy(view, proxy)
 	return true
 end
 
-local function handle_global_preset_cog(view)
+local function position_global_cog_tooltip(view)
+	local tooltip = view._widgets_by_name and view._widgets_by_name.tooltip
+	local cog_position = type(view._scenegraph_world_position) == "function"
+		and view:_scenegraph_world_position(Constants.GLOBAL_COG_ID)
+		or nil
+
+	if not tooltip or not tooltip.offset or not cog_position then
+		return
+	end
+
+	local size = tooltip.content and tooltip.content.size
+	local height = size and size[2] or 0
+
+	tooltip.offset[1] = cog_position[1] + Constants.COG_SIZE + Constants.COG_GAP
+	tooltip.offset[2] = math.max(20, cog_position[2] + (Constants.COG_SIZE - height) * 0.5)
+end
+
+local function handle_global_profile_cog(view)
 	if not view or view.view_name ~= "dmf_options_view" or view._popup_id then
 		return
 	end
@@ -226,7 +243,7 @@ local function handle_global_preset_cog(view)
 	local proxy = view._alfs_global_cog_tooltip_proxy
 
 	if content then
-		local visible = Core.presets_enabled()
+		local visible = Core.profiles_enabled()
 
 		if content.visible ~= visible then
 			content.visible = visible
@@ -245,6 +262,7 @@ local function handle_global_preset_cog(view)
 
 		if update_global_cog_tooltip_proxy(view, proxy) and type(view._set_tooltip_data) == "function" then
 			view:_set_tooltip_data(proxy, "")
+			position_global_cog_tooltip(view)
 		end
 	else
 		clear_global_cog_tooltip(view, proxy)
@@ -252,13 +270,13 @@ local function handle_global_preset_cog(view)
 
 	if hotspot and hotspot.on_pressed then
 		hotspot.on_pressed = nil
-		mod.open_global_preset_editor(view)
+		mod.open_global_profile_manager(view)
 	end
 end
 
-mod._handle_global_preset_cog = handle_global_preset_cog
+mod._handle_global_profile_cog = handle_global_profile_cog
 
-mod._prepare_global_preset_cog = function(definitions, settings)
+mod._prepare_global_profile_cog = function(definitions, settings)
 	if
 		settings
 		and settings.name == "dmf_options_view"
@@ -318,8 +336,8 @@ local function position_cog_tooltip(self)
 	tooltip.offset[2] = widget_y + Constants.COG_SIZE + Constants.COG_GAP
 end
 
-mod._install_preset_cog_hooks = function()
-	if mod._preset_cog_hooks_installed or type(mod.hook) ~= "function" or type(mod.hook_safe) ~= "function" then
+mod._install_profile_cog_hooks = function()
+	if mod._profile_cog_hooks_installed or type(mod.hook) ~= "function" or type(mod.hook_safe) ~= "function" then
 		return
 	end
 
@@ -335,7 +353,7 @@ mod._install_preset_cog_hooks = function()
 		return
 	end
 
-	mod._preset_cog_hooks_installed = true
+	mod._profile_cog_hooks_installed = true
 
 	mod:hook(view_element_base, "init", function(func, self, parent, draw_layer, start_scale, definitions, ...)
 		local is_header = is_options_header(self)
@@ -361,7 +379,7 @@ mod._install_preset_cog_hooks = function()
 
 		if hotspot and content.visible and hotspot.on_pressed and self._parent then
 			hotspot.on_pressed = nil
-			mod.open_preset_editor(self._parent, category_entry and category_entry.mod_name)
+			mod.open_profile_manager(self._parent, category_entry and category_entry.mod_name)
 		end
 	end)
 

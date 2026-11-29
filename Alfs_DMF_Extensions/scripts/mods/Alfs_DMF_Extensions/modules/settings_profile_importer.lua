@@ -3,7 +3,7 @@ local mod = get_mod("Alfs_DMF_Extensions")
 local ButtonPassTemplates = require("scripts/ui/pass_templates/button_pass_templates")
 local UIFontSettings = require("scripts/managers/ui/ui_font_settings")
 
-local Core = mod._preset_core
+local Core = mod._profile_core
 
 local STATE_SETTING = "settings_profile_importer_state"
 
@@ -247,7 +247,7 @@ local function import_profile(profile_mod)
 		or not mod.apply_global_profile_settings(mods, profile_name(profile_mod))
 	then
 		if not Core or not Core.silent then
-			mod._show_preset_message(
+			mod._show_profile_message(
 				nil,
 				mod:localize("settings_profile_import_failed_title"),
 				mod:localize("settings_profile_import_failed_description", profile_name(profile_mod))
@@ -273,7 +273,7 @@ local function import_profile(profile_mod)
 	save_state(state)
 
 	if not Core or not Core.silent then
-		mod._show_preset_message(
+		mod._show_profile_message(
 			nil,
 			mod:localize("settings_profile_imported_title"),
 			mod:localize("settings_profile_imported_description", profile_name(profile_mod))
@@ -296,7 +296,7 @@ local function show_next_prompt()
 
 	local entry = table.remove(pending_profiles, 1)
 	local profile_mod = entry.profile_mod
-	local backup_notice = mod:localize("preset_editor_backup_notice")
+	local backup_notice = mod:localize("profile_manager_backup_notice")
 	local description = (
 		entry.updated
 			and mod:localize(
