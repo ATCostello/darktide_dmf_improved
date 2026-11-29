@@ -343,6 +343,8 @@ ProfileManagerPanelView.init = function(self, settings, context)
 	self._profile_view_filter_groups = {}
 	self._profile_view_pattern_parts = {}
 	self._profile_view_layout = {}
+	self._profile_view_compare_cache = {}
+	self._profile_view_group_rows_cache = {}
 	self._profile_view_search_widget = self._widgets_by_name and self._widgets_by_name.profile_view_search or nil
 	self._profile_view_compare_widget = self._widgets_by_name and self._widgets_by_name.profile_view_compare or nil
 	self._profile_view_selected_text_widget = self._widgets_by_name and self._widgets_by_name.selected_profile_text or nil
@@ -413,6 +415,7 @@ ProfileManagerPanelView._reset_profile_view_cache = function(self)
 	self:_set_profile_view_tools_visible(false)
 	self._profile_view_expanded = {}
 	self._profile_view_full_layout = nil
+	self._profile_view_group_rows_cache = {}
 	self._profile_view_search_text = ""
 	self._profile_view_compare = false
 	clear_search_widget(self._profile_view_search_widget)
@@ -420,7 +423,9 @@ ProfileManagerPanelView._reset_profile_view_cache = function(self)
 end
 
 ProfileManagerPanelView._apply_profile_view_filter = function(self)
-	self._pending_actions_rebuild = true
+	if self._profile_view_mode then
+		self:_rebuild_profile_view()
+	end
 end
 
 ProfileManagerPanelView.cb_on_compare_toggled = function(self)
@@ -1364,7 +1369,186 @@ local function profile_setting_groups(scope, settings)
 	return groups
 end
 
-local function build_profile_view_layout(scope, profile_settings, expanded)
+local function decode_table_string(value)
+	if type(value) ~= "string" then
+		return nil
+	end
+
+	local text = Utils.trim(value)
+
+	if #text < 2 or #text > 200000 then
+		return nil
+	end
+
+	local first = string.sub(text, 1, 1)
+	local last = string.sub(text, -1)
+
+	if not ((first == "{" and last == "}") or (first == "[" and last == "]")) then
+		return nil
+	end
+
+	local ok, decoded = Utils.decode_json(text)
+
+	if ok and type(decoded) == "table" then
+		return decoded
+	end
+
+	return nil
+end
+
+local function build_profile_view_group_rows(group)
+	local rows = {}
+	local index = 0
+	local details = Utils.get_profile_setting_details(group.key, group.settings)
+
+	local function push_setting(detail_id, display_name, raw_value, value_text, search_name)
+		index = index + 1
+		local setting_name = tostring(display_name or "")
+		local setting_value = tostring(value_text or "")
+		local search_text = setting_name .. " " .. setting_value .. " " .. tostring(group.name or "")
+
+		if search_name and search_name ~= "" then
+			search_text = search_text .. " " .. tostring(search_name)
+		end
+
+		rows[index] = {
+			entry_id = "profile_view_setting_" .. tostring(group.key) .. "_" .. index,
+			kind = "setting",
+			group_key = group.key,
+			widget_type = "profile_setting_row",
+			id = detail_id,
+			setting_name = setting_name,
+			setting_value = setting_value,
+			raw_value = raw_value,
+			search_text = search_text:lower(),
+			compare_visible = false,
+			compare_current = "",
+			compare_arrow = "",
+			compare_saved = "",
+		}
+	end
+
+	local row_budget = 400
+
+	local function is_simple_array(value, keys, count)
+		for i = 1, count do
+			local child = value[keys[i]]
+
+			if type(child) == "table" then
+				return false
+			end
+		end
+
+		return true
+	end
+
+	local function expand_value(base_id, base_name, value, depth)
+		if index >= row_budget then
+			return
+		end
+
+		local decoded = decode_table_string(value)
+
+		if decoded then
+			value = decoded
+		end
+
+		if type(value) ~= "table" or depth > 3 or value.main ~= nil then
+			push_setting(base_id, base_name, value, Utils.get_setting_value_text(group.key, base_id, value))
+			return
+		end
+
+		local keys = {}
+		local is_array = true
+		local count = 0
+
+		for k in pairs(value) do
+			count = count + 1
+			keys[count] = k
+
+			if type(k) ~= "number" or k < 1 or k % 1 ~= 0 then
+				is_array = false
+			end
+		end
+
+		if count == 0 then
+			push_setting(base_id, base_name, value, "{}")
+			return
+		end
+
+		if not is_array and count > 40 then
+			push_setting(base_id, base_name, value, Utils.get_setting_value_text(group.key, base_id, value))
+			return
+		end
+
+		table.sort(keys, function(a, b)
+			if is_array then
+				return (tonumber(a) or 0) < (tonumber(b) or 0)
+			end
+
+			return tostring(a) < tostring(b)
+		end)
+
+		for i = 1, count do
+			if index >= row_budget then
+				push_setting(base_id .. ".__truncated__", base_name .. " […]", nil, "…")
+				return
+			end
+
+			local k = keys[i]
+			local child = value[k]
+			local child_name = is_array and (base_name .. "[" .. tostring(k) .. "]") or (base_name .. "." .. tostring(k))
+			local child_id = base_id .. "." .. tostring(k)
+
+			if type(child) == "table" and depth < 3 and child.main == nil then
+				local child_count = 0
+				local child_array = true
+
+				for ck in pairs(child) do
+					child_count = child_count + 1
+
+					if type(ck) ~= "number" or ck < 1 or ck % 1 ~= 0 then
+						child_array = false
+					end
+				end
+
+				if child_count == 0 then
+					push_setting(child_id, child_name, child, "{}")
+				elseif child_array or child_count <= 8 then
+					expand_value(child_id, child_name, child, depth + 1)
+				else
+					push_setting(child_id, child_name, child, Utils.get_setting_value_text(group.key, base_id, child), base_name)
+				end
+			else
+				push_setting(child_id, child_name, child, Utils.get_setting_value_text(group.key, base_id, child), base_name)
+			end
+		end
+	end
+
+	for _, detail in ipairs(details) do
+		local raw = detail.raw_value
+
+		if type(raw) == "table" and raw.main == nil then
+			expand_value(detail.id, detail.name, raw, 0)
+		else
+			push_setting(detail.id, detail.name, raw, detail.value)
+		end
+	end
+
+	if index == 0 then
+		rows[1] = {
+			entry_id = "profile_view_empty_" .. tostring(group.key),
+			kind = "empty",
+			group_key = group.key,
+			widget_type = "wide_info",
+			text = mod:localize("profile_manager_view_empty"),
+		}
+	end
+
+	return rows
+end
+
+local function build_profile_view_layout(scope, profile_settings, expanded, group_rows_cache, force_build_groups)
 	local groups = profile_setting_groups(scope, profile_settings)
 	local layout = {}
 	local index = 0
@@ -1378,17 +1562,19 @@ local function build_profile_view_layout(scope, profile_settings, expanded)
 			text = mod:localize("profile_manager_view_empty"),
 		}
 
-		return layout
+		return layout, groups
 	end
+
+	local expand_default = not Core.is_global_scope(scope) or #groups <= 1
 
 	for _, group in ipairs(groups) do
 		if expanded[group.key] == nil then
-			expanded[group.key] = true
+			expanded[group.key] = expand_default
 		end
 
 		index = index + 1
 		layout[index] = {
-			entry_id = "profile_view_header_" .. index,
+			entry_id = "profile_view_header_" .. tostring(group.key),
 			kind = "header",
 			group_key = group.key,
 			widget_type = "profile_section_header",
@@ -1398,45 +1584,71 @@ local function build_profile_view_layout(scope, profile_settings, expanded)
 			text = tostring(group.name or ""),
 		}
 
-		local details = Utils.get_profile_setting_details(group.key, group.settings)
+		local should_build = force_build_groups == true or expanded[group.key] == true
 
-		if #details == 0 then
-			index = index + 1
-			layout[index] = {
-				entry_id = "profile_view_empty_" .. index,
-				kind = "empty",
-				group_key = group.key,
-				widget_type = "wide_info",
-				text = mod:localize("profile_manager_view_empty"),
-			}
-		else
-			for _, detail in ipairs(details) do
+		if should_build then
+			local rows = group_rows_cache[group.key]
+
+			if not rows then
+				rows = build_profile_view_group_rows(group)
+				group_rows_cache[group.key] = rows
+			end
+
+			for i = 1, #rows do
 				index = index + 1
-				local setting_name = tostring(detail.name or "")
-				local setting_value = tostring(detail.value or "")
-				local search_text =
-					(setting_name .. " " .. setting_value .. " " .. tostring(group.name or "")):lower()
-
-				layout[index] = {
-					entry_id = "profile_view_setting_" .. index,
-					kind = "setting",
-					group_key = group.key,
-					widget_type = "profile_setting_row",
-					id = detail.id,
-					setting_name = setting_name,
-					setting_value = setting_value,
-					raw_value = detail.raw_value,
-					search_text = search_text,
-					compare_visible = false,
-					compare_current = "",
-					compare_arrow = "",
-					compare_saved = "",
-				}
+				layout[index] = rows[i]
 			end
 		end
 	end
 
-	return layout
+	return layout, groups
+end
+
+local function resolve_setting_path(root_value, setting_id)
+	if setting_id == nil then
+		return root_value
+	end
+
+	local path = tostring(setting_id)
+	local dot = string.find(path, ".", 1, true)
+
+	if not dot then
+		return root_value
+	end
+
+	local current = root_value
+	local start = dot + 1
+
+	while start <= #path do
+		local next_dot = string.find(path, ".", start, true)
+		local key = string.sub(path, start, next_dot and next_dot - 1 or #path)
+		local numeric = tonumber(key)
+
+		if type(current) ~= "table" then
+			return nil
+		end
+
+		if numeric and current[numeric] ~= nil then
+			current = current[numeric]
+		else
+			current = current[key]
+		end
+
+		if not next_dot then
+			break
+		end
+
+		start = next_dot + 1
+	end
+
+	return current
+end
+
+local function root_setting_id(setting_id)
+	local path = tostring(setting_id or "")
+	local dot = string.find(path, ".", 1, true)
+
+	return dot and string.sub(path, 1, dot - 1) or path
 end
 
 ProfileManagerPanelView._update_profile_view_comparison = function(self)
@@ -1446,22 +1658,39 @@ ProfileManagerPanelView._update_profile_view_comparison = function(self)
 		return
 	end
 
+	local current_cache = self._profile_view_compare_cache
 	local full_layout_count = #full_layout
 
 	for index = 1, full_layout_count do
 		local entry = full_layout[index]
 
 		if entry.kind == "setting" then
-			local current_value = Utils.get_current_setting_value(entry.group_key, entry.id)
+			local root_id = root_setting_id(entry.id)
+			local cache_key = entry.group_key .. "\0" .. root_id
+			local root_current = current_cache[cache_key]
+
+			if root_current == nil and current_cache[cache_key .. "\0set"] ~= true then
+				root_current = Utils.get_current_setting_value(entry.group_key, root_id)
+				current_cache[cache_key] = root_current
+				current_cache[cache_key .. "\0set"] = true
+			end
+
+			local current_value = resolve_setting_path(root_current, entry.id)
 			local different = not Utils.values_equal(current_value, entry.raw_value)
 
 			entry.compare_visible = different
 			entry.compare_current = different
-				and Utils.get_setting_value_text(entry.group_key, entry.id, current_value)
+				and Utils.get_setting_value_text(entry.group_key, root_id, current_value)
 				or ""
 			entry.compare_arrow = different and "\226\134\146" or ""
 			entry.compare_saved = different and tostring(entry.setting_value or "") or ""
 		end
+	end
+end
+
+ProfileManagerPanelView._apply_profile_view_filter = function(self)
+	if self._profile_view_mode then
+		self:_rebuild_profile_view()
 	end
 end
 
@@ -1471,19 +1700,29 @@ ProfileManagerPanelView._rebuild_profile_view = function(self)
 	end
 
 	self._profile_view_expanded = self._profile_view_expanded or {}
+	self._profile_view_group_rows_cache = self._profile_view_group_rows_cache or {}
 
-	if not self._profile_view_full_layout then
-		local scope = mod._profile_panel_scope_for_view(self)
-		local profile = mod._profile_panel_get_profile(scope, self._selected_name)
-		local profile_settings = Core.get_profile_settings(scope, profile)
-
-		self._profile_view_full_layout = build_profile_view_layout(scope, profile_settings, self._profile_view_expanded)
-	end
-
-	local full_layout = self._profile_view_full_layout
+	local scope = mod._profile_panel_scope_for_view(self)
+	local profile = mod._profile_panel_get_profile(scope, self._selected_name)
+	local profile_settings = Core.get_profile_settings(scope, profile)
+	local pattern_parts = self._profile_view_pattern_parts
+	local pattern = search_pattern(self._profile_view_search_text or "", pattern_parts)
+	local filtering = pattern ~= "" or self._profile_view_compare == true
+	local layout, groups = build_profile_view_layout(
+		scope,
+		profile_settings,
+		self._profile_view_expanded,
+		self._profile_view_group_rows_cache,
+		filtering
+	)
+	local full_layout = layout
 	local full_layout_count = #full_layout
 
+	self._profile_view_full_layout = full_layout
+
 	if self._profile_view_compare then
+		self._profile_view_compare_cache = self._profile_view_compare_cache or {}
+		table.clear(self._profile_view_compare_cache)
 		self:_update_profile_view_comparison()
 	else
 		for index = 1, full_layout_count do
@@ -1498,9 +1737,6 @@ ProfileManagerPanelView._rebuild_profile_view = function(self)
 		end
 	end
 
-	local pattern_parts = self._profile_view_pattern_parts
-	local pattern = search_pattern(self._profile_view_search_text or "", pattern_parts)
-	local filtering = pattern ~= "" or self._profile_view_compare == true
 	local expanded = self._profile_view_expanded
 	local include = self._profile_view_filter_include
 	local group_has_visible = self._profile_view_filter_groups
@@ -1510,6 +1746,7 @@ ProfileManagerPanelView._rebuild_profile_view = function(self)
 
 	for index = 1, full_layout_count do
 		local entry = full_layout[index]
+
 		if entry.kind == "setting" then
 			local visible = not (self._profile_view_compare and entry.compare_visible ~= true)
 
@@ -1531,18 +1768,18 @@ ProfileManagerPanelView._rebuild_profile_view = function(self)
 		elseif entry.kind == "empty" then
 			local visible = not filtering
 
+			include[entry] = visible
+
 			if visible and entry.group_key then
 				group_has_visible[entry.group_key] = true
 			end
-
-			include[entry] = visible
 		end
 	end
 
-	local layout = self._profile_view_layout
+	local out_layout = self._profile_view_layout
 	local layout_index = 0
 
-	table.clear(layout)
+	table.clear(out_layout)
 
 	for index = 1, full_layout_count do
 		local entry = full_layout[index]
@@ -1554,22 +1791,22 @@ ProfileManagerPanelView._rebuild_profile_view = function(self)
 				show = group_has_visible[entry.group_key] == true
 			end
 
-			entry.expanded = expanded[entry.group_key] ~= false
+			entry.expanded = expanded[entry.group_key] == true
 
 			if show then
 				layout_index = layout_index + 1
-				layout[layout_index] = entry
+				out_layout[layout_index] = entry
 			end
-		elseif include[entry] and expanded[entry.group_key] ~= false then
+		elseif include[entry] and (filtering or expanded[entry.group_key] == true) then
 			layout_index = layout_index + 1
-			layout[layout_index] = entry
+			out_layout[layout_index] = entry
 		end
 	end
 
 	self:_set_character_widgets_visible(false, false)
 	self._actions_height_target = profile_view_actions_height
 	self:_update_tabs()
-	self._actions_grid:present_grid_layout(layout, Blueprints, callback(self, "cb_on_action_pressed"))
+	self._actions_grid:present_grid_layout(out_layout, Blueprints, callback(self, "cb_on_action_pressed"))
 	self:_update_bottom_buttons()
 end
 

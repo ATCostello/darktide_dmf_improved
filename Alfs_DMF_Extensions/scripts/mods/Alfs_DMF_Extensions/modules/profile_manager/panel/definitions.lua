@@ -559,6 +559,9 @@ end
 
 local function compare_checkbox_passes()
 	local passes = Styles.button_passes("left", 18, { 38, 0, 6 })
+	local checkbox_bg = Styles.copy_color(Styles.COLORS.background)
+
+	checkbox_bg[1] = 220
 
 	passes[#passes + 1] = {
 		pass_type = "rect",
@@ -568,16 +571,33 @@ local function compare_checkbox_passes()
 			vertical_alignment = "center",
 			size = { 20, 20 },
 			offset = { 10, 0, 5 },
+			color = Styles.copy_color(checkbox_bg),
+		},
+		change_function = function(content, style)
+			local base = content.checked and Styles.COLORS.gradient_selected or checkbox_bg
+
+			Styles.set_color(style.color, base)
+		end,
+	}
+	passes[#passes + 1] = {
+		pass_type = "texture",
+		style_id = "checkbox_frame",
+		value = Styles.materials.frame_tile,
+		style = {
+			horizontal_alignment = "left",
+			vertical_alignment = "center",
+			size = { 20, 20 },
+			offset = { 10, 0, 6 },
 			color = Styles.copy_color(Styles.COLORS.line),
 		},
 		change_function = function(content, style)
-			Styles.set_color(style.color, content.checked and Styles.COLORS.compare_saved or Styles.COLORS.line)
+			Styles.set_color(style.color, content.checked and Styles.COLORS.normal or Styles.COLORS.line)
 		end,
 	}
 	local check_mark_style = Styles.make_text_style(
 		20,
-		{ 10, 0, 6 },
-		Styles.COLORS.compare_saved,
+		{ 10, 0, 7 },
+		Styles.COLORS.normal,
 		"center",
 		{ 20, PROFILE_VIEW_TOOLS_HEIGHT }
 	)
