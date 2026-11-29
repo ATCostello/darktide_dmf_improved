@@ -112,9 +112,10 @@ local function sync_options(parent)
 	content.grow_downwards = true
 	content.disabled = false
 
-	local current_scope = parent and parent._characters_view_mode == true
-		and type(parent._characters_scope) == "table"
-		and parent._characters_scope
+	local current_scope = parent
+			and parent._characters_view_mode == true
+			and type(parent._characters_scope) == "table"
+			and parent._characters_scope
 		or mod._preset_panel_get_scope()
 	local current_value = scope_key(current_scope)
 	local current_option = content.options_by_value and content.options_by_value[current_value]

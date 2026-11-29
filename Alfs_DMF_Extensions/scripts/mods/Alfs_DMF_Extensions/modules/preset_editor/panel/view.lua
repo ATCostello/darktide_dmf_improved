@@ -229,11 +229,7 @@ PresetEditorPanelView._draw_elements = function(self, dt, t, ui_renderer, render
 			if element then
 				local element_input_service = input_service
 
-				if
-					element == self._list_grid
-					or element == self._actions_grid
-					or element == self._available_grid
-				then
+				if element == self._list_grid or element == self._actions_grid or element == self._available_grid then
 					element_input_service = grid_input_service
 				end
 
@@ -254,11 +250,7 @@ PresetEditorPanelView._update_elements = function(self, dt, t, input_service)
 			if element then
 				local element_input_service = input_service
 
-				if
-					element == self._list_grid
-					or element == self._actions_grid
-					or element == self._available_grid
-				then
+				if element == self._list_grid or element == self._actions_grid or element == self._available_grid then
 					element_input_service = grid_input_service
 
 					local hidden = false
@@ -599,14 +591,13 @@ PresetEditorPanelView.on_enter = function(self)
 		self:_add_element(ViewElementGrid, "preset_list", 202, Definitions.list_grid_settings, "preset_list_pivot")
 	self._actions_grid =
 		self:_add_element(ViewElementGrid, "preset_actions", 204, Definitions.actions_grid_settings, "actions_pivot")
-	self._available_grid =
-		self:_add_element(
-			ViewElementGrid,
-			"available_presets",
-			205,
-			Definitions.available_grid_settings,
-			"available_pivot"
-		)
+	self._available_grid = self:_add_element(
+		ViewElementGrid,
+		"available_presets",
+		205,
+		Definitions.available_grid_settings,
+		"available_pivot"
+	)
 	self._tooltip_element = self:_add_element(PresetTooltipElement, "preset_tooltip", 206)
 	self._last_tooltip_text = nil
 	self._last_tooltip_visible = nil
@@ -956,8 +947,10 @@ PresetEditorPanelView._rebuild_character_detail = function(self)
 	else
 		for _, assignment in ipairs(assignments) do
 			local assigned = assignment.assigned == true
-			local tooltip_key = assigned and "preset_editor_assigned_preset_tooltip" or "preset_editor_unassigned_preset_tooltip"
-			local display_name = assignment.display_name or (tostring(assignment.scope_name or "") .. ": " .. tostring(assignment.name))
+			local tooltip_key = assigned and "preset_editor_assigned_preset_tooltip"
+				or "preset_editor_unassigned_preset_tooltip"
+			local display_name = assignment.display_name
+				or (tostring(assignment.scope_name or "") .. ": " .. tostring(assignment.name))
 
 			layout[#layout + 1] = {
 				widget_type = "preset_toggle_half",
@@ -990,7 +983,8 @@ PresetEditorPanelView._rebuild_character_detail = function(self)
 	else
 		for _, name in ipairs(names) do
 			local assigned = mod._preset_panel_is_character_assigned(self._characters_scope, name, character_id)
-			local tooltip_key = assigned and "preset_editor_assigned_preset_tooltip" or "preset_editor_unassigned_preset_tooltip"
+			local tooltip_key = assigned and "preset_editor_assigned_preset_tooltip"
+				or "preset_editor_unassigned_preset_tooltip"
 
 			available_layout[#available_layout + 1] = {
 				widget_type = "preset_toggle",
@@ -1293,10 +1287,7 @@ PresetEditorPanelView._set_pane_mode = function(self, characters_active)
 end
 
 PresetEditorPanelView._set_character_widgets_visible = function(self, dropdown_visible, available_visible)
-	if
-		self._dropdown_widgets_visible == dropdown_visible
-		and self._available_grid_visible == available_visible
-	then
+	if self._dropdown_widgets_visible == dropdown_visible and self._available_grid_visible == available_visible then
 		return
 	end
 
@@ -1650,12 +1641,7 @@ PresetEditorPanelView.cb_on_character_pressed = function(self, widget, element)
 
 	if self._characters_view_mode then
 		if self._character_detail_mode then
-			if
-				action == "preset_toggle"
-				and element.scope
-				and element.name
-				and self._selected_character_id
-			then
+			if action == "preset_toggle" and element.scope and element.name and self._selected_character_id then
 				local assigned = mod._preset_panel_toggle_character(
 					element.scope,
 					element.name,

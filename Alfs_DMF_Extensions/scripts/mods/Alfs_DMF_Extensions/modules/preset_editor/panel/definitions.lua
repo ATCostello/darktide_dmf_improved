@@ -472,8 +472,7 @@ local tooltip_definitions = {
 }
 
 local function tab_text_style()
-	local style =
-		table.clone(UIFontSettings.header_2 or UIFontSettings.header_1 or UIFontSettings.button_primary or {})
+	local style = table.clone(UIFontSettings.header_2 or UIFontSettings.header_1 or UIFontSettings.button_primary or {})
 
 	style.font_size = 40
 	style.font_type = "machine_medium"
