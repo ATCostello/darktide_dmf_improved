@@ -1,5 +1,8 @@
 local mod = get_mod("Alfs_DMF_Extensions")
 
+local hold_packages = mod:io_dofile("Alfs_DMF_Extensions/scripts/mods/Alfs_DMF_Extensions/utils/package_hold")
+hold_packages()
+
 local UIWidget = require("scripts/managers/ui/ui_widget")
 local UIScenegraph = require("scripts/managers/ui/ui_scenegraph")
 
